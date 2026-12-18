@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ba8d60f4ce854630a2c4fb0af08a3a71
+guid: 7c8a1472569f426483437810df2240cc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2324502436479083640
-    second: BedroomBear_Giving_0
+      213: -8217389500548125959
+    second: Bathroom_Pass4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: BedroomBear_Giving_0
+      name: Bathroom_Pass4_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1672
-        height: 941
+        width: 250
+        height: 260
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 63eb13469b4c485d8476d4bf14b44d35
-      internalID: -2324502436479083640
+      spriteID: 0227758e322940578b913085b5d5d9f1
+      internalID: 585513737862754027
       vertices: []
       indices: 
       edges: []
@@ -126,7 +126,7 @@ TextureImporter:
     physicsShape: []
     bones: []
     spriteID: 
-    internalID: 0
+    internalID: 585513737862754027
     vertices: []
     indices: 
     edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      BedroomBear_Giving_0: -2324502436479083640
+      Bathroom_Pass4_0: -8217389500548125959
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

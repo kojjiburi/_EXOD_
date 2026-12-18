@@ -16,20 +16,15 @@ public static class BedroomBackground
     private const float ReferenceHeight = 1080f;
 
     public static readonly RectInt CalendarRect = new RectInt(1403, 220, 199, 241);
-    public static readonly RectInt PillowPhotoRect = new RectInt(855, 513, 147, 145);   // 새 곰(오른쪽 끝 852)과 겹치지 않게 855부터
+    public static readonly RectInt PillowPhotoRect = new RectInt(840, 513, 162, 145);   // 그림 속 곰(오른쪽 끝 836)과 겹치지 않게 840부터
     public static readonly RectInt MemoRect = new RectInt(454, 379, 126, 163);      // 화병 + 옆 쪽지
     public static readonly RectInt DrawerRect = new RectInt(402, 542, 241, 221);
     public static readonly RectInt BedRect = new RectInt(626, 396, 746, 557);        // DayCycleController 침대 버튼
 
-    // 곰돌이 팔다리 기믹의 곰 그림(1920x1080 통짜 그림)을 새 배경의 안대 곰 자리로 옮기는 양 (오른쪽 +, 아래 +)
-    public static readonly Vector2Int BearOffset = new Vector2Int(-190, 95);
-    // 곰 클릭 영역 (베개 사진 조사 영역과 겹치지 않게)
-    public static readonly RectInt BearHitRect = new RectInt(680, 455, 132, 210);
-
-    // 침대 위 안대 곰을 그대로 쓰는 곰돌이 그림 (2026-12-18). 배경과 같은 1672x941 통짜 그림이라 배경처럼 화면에 늘려 붙이면 자리가 맞음.
-    // 팔다리 그림은 예전 팔다리 모양을 새 곰 색으로 칠한 것. 파일이 없으면 예전 곰돌이 그림을 씀.
+    // 새 침실 배경이면 곰돌이 그림을 따로 올리지 않고, 배경에 그려진 침대 위 안대 곰에 클릭 영역만 놓음 (사용자 결정 2026-12-18)
+    // 사용자 그림 곰은 대화창 초상화(Bear_Portrait)와 팔다리(BedroomBear_LeftArm 등)에만 씀. 팔다리 파일이 없으면 예전 그림.
     private const string NewBearFolder = "EXODStage1/BedroomBear_";
-    private static readonly RectInt NewBearHitRect = new RectInt(688, 458, 164, 200);   // 새 안대 곰 (사용자 그림 2026-12-18, 베개 사진 영역 855부터는 피함)
+    private static readonly RectInt PaintedBearHitRect = new RectInt(700, 466, 140, 192);   // 배경 속 안대 곰 (베개 사진 영역 840부터는 피함)
     private static readonly System.Collections.Generic.Dictionary<string, string> NewBearImages = new()
     {
         { "EXODBearGimmick/2026-09-13-Bear-Incomplete", "Incomplete" },
@@ -42,7 +37,7 @@ public static class BedroomBackground
     };
 
     /// <summary>새 곰돌이 그림을 쓰는 중인지 (새 침실 배경 + 새 곰 그림 파일이 있으면 true)</summary>
-    public static bool HasNewBear => IsActive && Resources.Load<Texture2D>(NewBearFolder + "Incomplete") != null;
+    public static bool HasNewBear => IsActive && Resources.Load<Texture2D>(NewBearFolder + "LeftArm") != null;
 
     /// <summary>곰돌이 기믹 그림 경로를 새 곰 그림 경로로 바꿈 (새 곰을 안 쓰거나 해당 그림이 없으면 그대로)</summary>
     public static string BearImagePath(string oldPath)
@@ -110,39 +105,15 @@ public static class BedroomBackground
         if (!IsActive)
             return;
 
-        if (HasNewBear)
-        {
-            // 새 곰 그림은 배경과 같은 통짜 그림 → 배경처럼 화면 전체에 늘림
-            if (visual != null)
-            {
-                visual.anchorMin = Vector2.zero;
-                visual.anchorMax = Vector2.one;
-                visual.offsetMin = Vector2.zero;
-                visual.offsetMax = Vector2.zero;
-                Image newImage = visual.GetComponent<Image>();
-                if (newImage != null)
-                    newImage.preserveAspect = false;
-            }
-            if (hitbox != null)
-                SetAnchors(hitbox, NewBearHitRect);
-            return;
-        }
-
+        // 배경에 곰이 그려져 있으므로 곰돌이 그림은 투명하게, 클릭 영역만 그림 속 곰 위에
         if (visual != null)
         {
-            float dx = BearOffset.x / ReferenceWidth;
-            float dy = BearOffset.y / ReferenceHeight;
-            visual.anchorMin = new Vector2(dx, -dy);
-            visual.anchorMax = new Vector2(1f + dx, 1f - dy);
-            visual.offsetMin = Vector2.zero;
-            visual.offsetMax = Vector2.zero;
-            Image image = visual.GetComponent<Image>();
-            if (image != null)
-                image.preserveAspect = false;   // 배경처럼 화면 비율대로 늘려야 곰 자리와 맞음
+            Image visualImage = visual.GetComponent<Image>();
+            if (visualImage != null)
+                visualImage.color = new Color(1f, 1f, 1f, 0f);
         }
-
         if (hitbox != null)
-            SetAnchors(hitbox, BearHitRect);
+            SetAnchors(hitbox, PaintedBearHitRect);
     }
 
     /// <summary>top-left 기준 1920x1080 사각형을 부모를 꽉 채우는 앵커로 바꿔 넣습니다.</summary>
