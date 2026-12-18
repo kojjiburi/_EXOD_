@@ -227,6 +227,8 @@ public sealed class PlayerFaintController : MonoBehaviour
 
         // 시작 화면 [엔딩 목록]에 본 엔딩으로 기록
         EndingCollection.MarkSeen(style);
+        // 구글 시트에 이번 판 기록 (닉네임·학번이름·걸린 시간·난이도·엔딩, GameRecord)
+        GameRecord.Submit(style);
 
         isGameOver = true;
         StopAllCoroutines();
@@ -645,6 +647,7 @@ public sealed class PlayerFaintController : MonoBehaviour
 
     private IEnumerator FateRoutine(List<BoothMode.FateEnding> fates)
     {
+        GameRecord.OnFateSeen();   // 기록 점수 (갈림길을 보면 탈출·청혼 +10000 없음)
         ShowLineBox(null);
         yield return FadeGroup(gameOverLineGroup, 0f, 1f, 0.5f);
 
@@ -793,6 +796,7 @@ public sealed class PlayerFaintController : MonoBehaviour
         DifficultyPicker.Show(easy =>
         {
             GameDifficulty.IsEasy = easy;
+            GameRecord.StartRun();   // 같은 닉네임으로 새 판 기록
             ResetRunState();
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         });

@@ -86,6 +86,13 @@ public sealed class StartScreen : MonoBehaviour
             CloseEndings();
         if (difficultyPanel != null && difficultyPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
             CloseDifficulty();
+        if (recordPanel != null && recordPanel.activeSelf)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                CloseRecordInput();
+            else if (Input.GetKeyDown(KeyCode.Tab))
+                (nicknameInput.isFocused ? studentIdInput : nicknameInput).ActivateInputField();
+        }
     }
 
     // ═══════════════════════════════════════════════════
@@ -97,7 +104,7 @@ public sealed class StartScreen : MonoBehaviour
         if (isStarting)
             return;
 
-        // 난이도부터 고름 (이지 / 하드)
+        // 난이도(이지 / 하드) → 기록용 닉네임·학번이름 → 시작 (팀원 점수 공식 그림 순서)
         difficultyPanel.SetActive(true);
         menuGroup.interactable = false;
     }
@@ -108,8 +115,17 @@ public sealed class StartScreen : MonoBehaviour
             return;
 
         GameDifficulty.IsEasy = easy;
-        BoothMode.StartTimer(easy);   // 부스 운영 모드면 제한시간 시작
         difficultyPanel.SetActive(false);
+        OpenRecordInput();
+    }
+
+    // 닉네임·학번이름까지 적으면 진짜 시작 (보이지 않는 기록 타이머도 여기서 시작)
+    private void BeginGame()
+    {
+        if (isStarting)
+            return;
+        GameRecord.StartRun();
+        BoothMode.StartTimer(GameDifficulty.IsEasy);   // 부스 운영 모드면 제한시간 시작
         isStarting = true;
         StartCoroutine(StartGameRoutine());
     }
@@ -118,6 +134,135 @@ public sealed class StartScreen : MonoBehaviour
     {
         difficultyPanel.SetActive(false);
         menuGroup.interactable = true;
+    }
+
+    // ─── 기록 입력 창 (닉네임 + 학번이름, GameRecord, 사용자 요청 2026-12-18) ───
+
+    private GameObject recordPanel;
+    private TMP_InputField nicknameInput;
+    private TMP_InputField studentIdInput;
+    private TextMeshProUGUI recordHint;
+
+    private void OpenRecordInput()
+    {
+        nicknameInput.text = GameRecord.Nickname;
+        studentIdInput.text = GameRecord.StudentId;
+        recordHint.text = "순위표에는 닉네임만 나와요.";
+        recordHint.color = TextColor;
+        recordPanel.SetActive(true);
+        nicknameInput.ActivateInputField();
+    }
+
+    // [뒤로]: 난이도 고르기로 돌아감
+    private void CloseRecordInput()
+    {
+        recordPanel.SetActive(false);
+        difficultyPanel.SetActive(true);
+    }
+
+    private void ConfirmRecordInput()
+    {
+        string nickname = GameRecord.Clean(nicknameInput.text);
+        string studentId = GameRecord.Clean(studentIdInput.text, GameRecord.StudentIdMaxLength);
+        if (string.IsNullOrEmpty(nickname) || string.IsNullOrEmpty(studentId))
+        {
+            recordHint.text = string.IsNullOrEmpty(nickname) ? "닉네임을 입력해 주세요." : "학번이름을 입력해 주세요. (예: 10716홍길동)";
+            recordHint.color = new Color(0.95f, 0.35f, 0.45f, 1f);
+            (string.IsNullOrEmpty(nickname) ? nicknameInput : studentIdInput).ActivateInputField();
+            return;
+        }
+
+        GameRecord.Nickname = nickname;
+        GameRecord.StudentId = studentId;
+        recordPanel.SetActive(false);
+        BeginGame();
+    }
+
+    private void BuildRecordPanel()
+    {
+        Image dim = CreateImage("기록 입력", canvasRoot, new Color(0f, 0f, 0f, 0.8f));
+        Stretch(dim.rectTransform);
+        dim.raycastTarget = true;
+        recordPanel = dim.gameObject;
+
+        Image window = CreateImage("기록 입력 창", dim.rectTransform, new Color(0.07f, 0.04f, 0.05f, 1f));
+        Place(window.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(900f, 600f), Vector2.zero);
+        Outline outline = window.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.45f, 0.06f, 0.1f, 1f);
+        outline.effectDistance = new Vector2(3f, -3f);
+
+        TextMeshProUGUI heading = CreateText("제목", window.rectTransform, "기록 남기기", 52f, TitleColor);
+        Place(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(800f, 90f), new Vector2(0f, -70f));
+
+        nicknameInput = CreateRecordField(window.rectTransform, "닉네임", "순위표에 나올 이름", GameRecord.NicknameMaxLength, 95f);
+        studentIdInput = CreateRecordField(window.rectTransform, "학번이름", "예: 10716홍길동", GameRecord.StudentIdMaxLength, -35f);
+        nicknameInput.onSubmit.AddListener(_ => studentIdInput.ActivateInputField());
+        studentIdInput.onSubmit.AddListener(_ => ConfirmRecordInput());
+
+        recordHint = CreateText("안내", window.rectTransform, string.Empty, 24f, TextColor);
+        Place(recordHint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 40f), new Vector2(0f, -125f));
+
+        CreateRecordButton(window.rectTransform, "시작", new Vector2(-120f, 60f), ConfirmRecordInput);
+        CreateRecordButton(window.rectTransform, "뒤로", new Vector2(120f, 60f), CloseRecordInput);
+
+        recordPanel.SetActive(false);
+    }
+
+    private TMP_InputField CreateRecordField(RectTransform parent, string label, string placeholderText, int limit, float y)
+    {
+        TextMeshProUGUI title = CreateText(label + " 글자", parent, label, 30f, TextColor);
+        title.alignment = TextAlignmentOptions.Right;
+        Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(180f, 80f), new Vector2(-280f, y));
+
+        Image box = CreateImage(label + " 입력칸", parent, new Color(0.16f, 0.10f, 0.12f, 1f));
+        Place(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(440f, 80f), new Vector2(60f, y));
+        Outline boxOutline = box.gameObject.AddComponent<Outline>();
+        boxOutline.effectColor = new Color(0.45f, 0.06f, 0.1f, 1f);
+        boxOutline.effectDistance = new Vector2(2f, -2f);
+
+        RectTransform area = new GameObject("글자 영역", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+        area.SetParent(box.rectTransform, false);
+        Stretch(area);
+        area.offsetMin = new Vector2(18f, 6f);
+        area.offsetMax = new Vector2(-18f, -6f);
+
+        TextMeshProUGUI placeholder = CreateText("자리 표시", area, placeholderText, 30f, new Color(0.55f, 0.5f, 0.52f, 0.6f));
+        Stretch(placeholder.rectTransform);
+        placeholder.alignment = TextAlignmentOptions.Left;
+        TextMeshProUGUI text = CreateText("입력 글자", area, string.Empty, 34f, Color.white);
+        Stretch(text.rectTransform);
+        text.alignment = TextAlignmentOptions.Left;
+        text.raycastTarget = false;
+
+        TMP_InputField input = box.gameObject.AddComponent<TMP_InputField>();
+        input.textViewport = area;
+        input.textComponent = text;
+        input.placeholder = placeholder;
+        input.characterLimit = limit;
+        input.lineType = TMP_InputField.LineType.SingleLine;
+        input.caretColor = Color.white;
+        input.customCaretColor = true;
+        input.selectionColor = new Color(0.62f, 0.2f, 0.26f, 0.5f);
+        if (font != null)
+            input.fontAsset = font;
+        return input;
+    }
+
+    private void CreateRecordButton(RectTransform parent, string label, Vector2 position, UnityEngine.Events.UnityAction onClick)
+    {
+        Image image = CreateImage(label, parent, Color.white);
+        Place(image.rectTransform, new Vector2(0.5f, 0f), new Vector2(200f, 64f), position);
+        Button button = image.gameObject.AddComponent<Button>();
+        ColorBlock colors = button.colors;
+        colors.normalColor = new Color(0.20f, 0.14f, 0.14f, 1f);
+        colors.highlightedColor = new Color(0.45f, 0.16f, 0.20f, 1f);
+        colors.pressedColor = new Color(0.62f, 0.20f, 0.26f, 1f);
+        colors.selectedColor = colors.normalColor;
+        button.colors = colors;
+        button.onClick.AddListener(onClick);
+        EXODSound.AttachUiSounds(image.gameObject);
+        TextMeshProUGUI text = CreateText("글자", image.rectTransform, label, 30f, Color.white);
+        Stretch(text.rectTransform);
     }
 
     // ─── 난이도 고르기 창 ───────────────────────────────
@@ -384,6 +529,7 @@ public sealed class StartScreen : MonoBehaviour
         BuildSettingsPanel();
         BuildEndingsPanel();
         BuildDifficultyPanel();
+        BuildRecordPanel();
 
         blackout = CreateImage("암전", canvasRoot, Color.black);
         Stretch(blackout.rectTransform);

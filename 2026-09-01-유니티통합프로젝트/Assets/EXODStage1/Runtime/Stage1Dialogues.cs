@@ -128,11 +128,11 @@ public static class Stage1Dialogues
     //       성공: "내가 무슨 생각을! 얼른 탈출하자"
     // ═══════════════════════════════════════════════════
 
+    // 물약 기믹 삭제 (사용자 요청 2026-12-18): 거실 도착 첫 줄만 남김. 아래 PotionDrink·PotionThoughts·PotionSuccess는 안 씀
+    // (PotionFail은 침대 순응 엔딩 BedSubmission이 같이 써서 남김)
     public static List<DialogueLine> LivingRoomArrival() => new List<DialogueLine>
     {
         Think("후… 일단 방 하나는 빠져나왔다."),
-        Think("너무 머리를 굴렸나. 목이 바싹 마르네."),
-        Think("…테이블 위에 물약 병이 하나 놓여 있다."),
     };
 
     // 거실 도착 대사 뒤에 바로 마시고, 이 대사 뒤에 머릿속 연타 기믹 시작
