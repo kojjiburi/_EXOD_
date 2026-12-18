@@ -911,7 +911,20 @@ public sealed class PlayerFaintController : MonoBehaviour
         isGameOver = false;
     }
 
-    // ─── 1. 침대 → 순응 엔딩: 침실로 가서 바로 순응 대사 (5번 연속으로 자는 연출은 뺌, 사용자 요청 2026-12-18) ───────────────
+    // ─── 1. 침대 → 순응 엔딩: 침실로 끌려가 5번 연속으로 잠 ───────────────
+    // (2026-12-18) 5번 자는 연출·혼잣말을 되살림. 다만 저절로 넘어가지 않고 직접 눌러서 진행:
+    //   [넘어간다] → 다음 잠 / [넘어가지 않는다] → 작은 글씨로 "나에겐 선택권이 없다" 뒤 [넘어간다]와 똑같이 진행
+
+    private static readonly string[] SleepLines =
+    {
+        null, null,
+        "자고 바로 또자서그런가? 몸이 약간 찌뿌둥하다",
+        "하암... 다시 누울까? 포근하네..",
+        ".. 여기서 계속 사는것도 좋을지도?",
+        "여기서 살자.",
+    };
+
+    private const string NoChoiceLine = "<size=70%><color=#8A8A8A>…나에겐 선택권이 없다.</color></size>";
 
     private IEnumerator BedEndingRoutine()
     {
@@ -924,10 +937,38 @@ public sealed class PlayerFaintController : MonoBehaviour
         if (SliderManager.Instance != null)
             SliderManager.Instance.GoToRoom("침실");
 
-        faintText.gameObject.SetActive(false);
-        yield return Fade(blackout, 1f, 0f, 0.7f);
+        int day = GManager.Instance != null ? GManager.Instance.Day : 1;
+        for (int slept = 0; ; slept++)
+        {
+            faintText.gameObject.SetActive(false);
+            yield return Fade(blackout, 1f, 0f, 0.7f);
 
-        // 순응 대사 (일반 게임의 침대 연속 잠과 같은 대사, 저절로 넘어감)
+            if (slept >= 2)
+                yield return Say(null, SleepLines[slept], 1.6f);
+            if (slept >= 5)
+                break;
+
+            // 침대를 누른 것처럼 [넘어간다] / [넘어가지 않는다] — 무엇을 눌러도 넘어감
+            ShowLineBox(null);
+            gameOverLineGroup.alpha = 1f;
+            yield return TypeLine("다음 일차로 넘어갈까?", 0.03f);
+            yield return WaitChoice(new[] { "넘어간다", "넘어가지 않는다" });
+            if (pickedChoice == 1)
+            {
+                yield return TypeLine(NoChoiceLine, 0.04f);
+                yield return new WaitForSecondsRealtime(1.0f);
+            }
+            gameOverLineGroup.alpha = 0f;
+
+            yield return Fade(blackout, 0f, 1f, 0.6f);
+            day++;
+            faintText.text = "DAY " + day;
+            SetHudDay(day);   // 화면 위쪽 DAY 표시도 같이 (실제 일차 값은 그대로)
+            faintText.gameObject.SetActive(true);
+            yield return new WaitForSecondsRealtime(1.1f);
+        }
+
+        // "여기서 살자." 뒤 순응 대사 (일반 게임의 침대 연속 잠과 같은 대사, 저절로 넘어감)
         foreach (DialogueLine line in Stage1Dialogues.BedSubmission())
         {
             if (line.text != null && line.text.Contains("철컥"))
@@ -939,6 +980,13 @@ public sealed class PlayerFaintController : MonoBehaviour
         HandOff();
         ShowEnding(Stage1Dialogues.PotionEndingLine, Stage1Dialogues.PotionEndingTitle,
             Stage1Dialogues.PotionEndingSubtitle, EndingStyle.Submission);
+    }
+
+    private static void SetHudDay(int day)
+    {
+        foreach (DayText hud in FindObjectsByType<DayText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (hud != null && hud.DAY != null)
+                hud.DAY.text = "DAY " + day;
     }
 
     // ─── 2. 반지 → 청혼 엔딩: 화장실, 금고 열린 채로 반지 (집지 않는다 없음) ───────────────
