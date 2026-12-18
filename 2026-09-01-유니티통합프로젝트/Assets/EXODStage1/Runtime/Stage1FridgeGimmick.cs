@@ -19,10 +19,15 @@ public sealed class Stage1FridgeGimmick : MonoBehaviour
     private const string InsideResourcePath = "EXODStage1/Fridge_Open";
     private const string DimmerObjectName = "대화 배경 어둡게";
 
-    // 주방 배경 그림(1920x1080) 기준 위치. (왼쪽 아래 x, y, 오른쪽 위 x, y) 비율
-    private static readonly Rect FridgeArea = Rect.MinMaxRect(0.409f, 0.208f, 0.600f, 0.767f);
-    private static readonly Rect MemoArea = Rect.MinMaxRect(0.470f, 0.575f, 0.515f, 0.650f);
-    private static readonly Rect KeypadArea = Rect.MinMaxRect(0.553f, 0.550f, 0.588f, 0.628f);
+    // 예전 주방 배경 그림(1920x1080) 기준 위치. (왼쪽 아래 x, y, 오른쪽 위 x, y) 비율
+    private static readonly Rect OldFridgeArea = Rect.MinMaxRect(0.409f, 0.208f, 0.600f, 0.767f);
+    private static readonly Rect OldMemoArea = Rect.MinMaxRect(0.470f, 0.575f, 0.515f, 0.650f);
+    private static readonly Rect OldKeypadArea = Rect.MinMaxRect(0.553f, 0.550f, 0.588f, 0.628f);
+
+    // 새 주방 배경(RoomBackgrounds, 2026-12-18)이면 그림 속 냉장고·메모·하트 자석(키패드 대신) 위치
+    private static Rect FridgeArea => RoomBackgrounds.Pick(RoomBackgrounds.Kitchen, RoomBackgrounds.FridgeRect, OldFridgeArea);
+    private static Rect MemoArea => RoomBackgrounds.Pick(RoomBackgrounds.Kitchen, RoomBackgrounds.FridgeMemoRect, OldMemoArea);
+    private static Rect KeypadArea => RoomBackgrounds.Pick(RoomBackgrounds.Kitchen, RoomBackgrounds.FridgeHeartRect, OldKeypadArea);
 
     // 메모 근처(이만큼 넓힌 영역)에 마우스가 오면 '메모 읽기' 표시
     private const float MemoNearPaddingX = 0.035f;

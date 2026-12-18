@@ -219,38 +219,10 @@ public sealed class Stage1StoryController : MonoBehaviour
         }
     }
 
-    // 거실 도착 → 목이 말라 테이블 위의 이상한 물약을 마심 → 머릿속 연타 기믹 (선택지 없음, 사용자 결정 2026-11-02)
+    // 거실 도착 대사만 (물약 기믹 삭제, 사용자 요청 2026-12-18. 순응 엔딩은 침대 연속 수면·운명의 갈림길 [침대]로만)
     private void PlayLivingRoomArrival()
     {
-        List<DialogueLine> lines = Stage1Dialogues.LivingRoomArrival();
-        lines.AddRange(Stage1Dialogues.PotionDrink());
-        PlayCutscene(lines, StartPotionGimmick);
-    }
-
-    private void StartPotionGimmick()
-    {
-        StrangePotionGimmick.GetOrCreate().Begin(OnPotionGimmickFinished);
-    }
-
-    private void OnPotionGimmickFinished(bool isCleared)
-    {
-        if (isCleared)
-        {
-            DangerLevel.GimmickSolved();
-            PlayCutscene(Stage1Dialogues.PotionSuccess());
-            return;
-        }
-
-        // 실패: 탈출을 포기하고 그녀 곁에 남음 → 순응 엔딩 (하트는 줄지 않음)
-        EndingState.Begin();
-        PlayCutscene(Stage1Dialogues.PotionFail(), () =>
-        {
-            if (PlayerFaintController.Instance != null)
-                PlayerFaintController.Instance.ShowEnding(
-                    Stage1Dialogues.PotionEndingLine,
-                    Stage1Dialogues.PotionEndingTitle,
-                    Stage1Dialogues.PotionEndingSubtitle);
-        });
+        PlayCutscene(Stage1Dialogues.LivingRoomArrival());
     }
 
     // ═══════════════════════════════════════════════════

@@ -330,9 +330,11 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
         foreach (LimbDefinition limb in Limbs)
         {
             limbSprites.TryGetValue(limb.Id, out Sprite sprite);
+            // 새 방 배경이면 그림에 맞는 자리로 (RoomBackgrounds, 2026-12-18)
+            Vector2 position = RoomBackgrounds.LimbPosition(limb.Room, limb.Id, limb.Position);
             pickupButtons[limb.Id] = sprite != null
-                ? CreateImageButton(limb.Name, sprite, limb.Position, limb.Rotation, () => TryCollect(limb.Id))
-                : CreateButton(limb.Name, limb.Position, () => TryCollect(limb.Id));
+                ? CreateImageButton(limb.Name, sprite, position, limb.Rotation, () => TryCollect(limb.Id))
+                : CreateButton(limb.Name, position, () => TryCollect(limb.Id));
 
             if (limb.Nailed)
                 AddNail(pickupButtons[limb.Id]);
@@ -363,6 +365,8 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
 
     private static Sprite LoadBearSprite(string resourcePath)
     {
+        // 새 침실 배경이면 침대 위 안대 곰 그림으로 (BedroomBackground, 2026-12-18)
+        resourcePath = BedroomBackground.BearImagePath(resourcePath);
         Texture2D texture = Resources.Load<Texture2D>(resourcePath);
         if (texture == null)
         {
@@ -405,6 +409,9 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
         Image hitboxImage = bearHitbox.GetComponent<Image>();
         hitboxImage.color = new Color(1f, 1f, 1f, 0f);
         bearHitbox.GetComponent<Button>().onClick.AddListener(ReturnLimbs);
+
+        // 새 침실 배경이면 그림 속 안대 곰 자리로 옮김 (2026-11-13)
+        BedroomBackground.PlaceBear(visualRect, hitboxRect);
     }
 
     // 팔다리 위쪽에 못 머리를 그려 보드에 박혀 있는 것처럼 보이게 합니다. (팔다리를 주우면 같이 사라짐)

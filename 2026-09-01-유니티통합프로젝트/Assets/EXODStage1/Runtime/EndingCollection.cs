@@ -17,6 +17,8 @@ public static class EndingCollection
         public string Subtitle;
         public string LastLine;
         public Color Accent;
+        // 엔딩 목록 칸 그림 (Resources/EXODStage1/이름.png = 본 뒤, 이름_Locked.png = 못 봤을 때 노이즈 그림). 비우면 그림 없음.
+        public string CardImage;
     }
 
     private const string KeyPrefix = "EXOD.EndingSeen.";   // 예전 저장 키 (켤 때 지움)
@@ -41,6 +43,7 @@ public static class EndingCollection
             Subtitle = Stage1Dialogues.NursingEndingSubtitle,
             LastLine = Stage1Dialogues.NursingEndingLine,
             Accent = new Color(0.78f, 0.08f, 0.12f, 1f),
+            CardImage = "Ending_Nursing",   // 사용자 그림 2026-12-18
         },
         new Entry
         {
@@ -49,6 +52,7 @@ public static class EndingCollection
             Subtitle = Stage1Dialogues.PotionEndingSubtitle,
             LastLine = Stage1Dialogues.PotionEndingLine,
             Accent = new Color(0.86f, 0.32f, 0.56f, 1f),
+            CardImage = "Ending_Submission",   // 사용자 그림 2026-12-18
         },
         new Entry
         {
@@ -67,6 +71,14 @@ public static class EndingCollection
             Accent = new Color(0.45f, 0.62f, 1f, 1f),
         },
     };
+
+    /// <summary>엔딩 목록 칸 그림. 본 엔딩 = 깨끗한 그림, 못 본 엔딩 = 노이즈 그림. 없으면 null.</summary>
+    public static Texture2D LoadCardTexture(Entry entry, bool seen)
+    {
+        if (string.IsNullOrEmpty(entry.CardImage))
+            return null;
+        return Resources.Load<Texture2D>("EXODStage1/" + entry.CardImage + (seen ? string.Empty : "_Locked"));
+    }
 
     public static bool IsSeen(EndingStyle style) => seen.Contains(style);
 

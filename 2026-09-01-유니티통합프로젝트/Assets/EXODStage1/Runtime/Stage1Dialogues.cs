@@ -128,11 +128,11 @@ public static class Stage1Dialogues
     //       성공: "내가 무슨 생각을! 얼른 탈출하자"
     // ═══════════════════════════════════════════════════
 
+    // 물약 기믹 삭제 (사용자 요청 2026-12-18): 거실 도착 첫 줄만 남김. 아래 PotionDrink·PotionThoughts·PotionSuccess는 안 씀
+    // (PotionFail은 침대 순응 엔딩 BedSubmission이 같이 써서 남김)
     public static List<DialogueLine> LivingRoomArrival() => new List<DialogueLine>
     {
         Think("후… 일단 방 하나는 빠져나왔다."),
-        Think("너무 머리를 굴렸나. 목이 바싹 마르네."),
-        Think("…테이블 위에 물약 병이 하나 놓여 있다."),
     };
 
     // 거실 도착 대사 뒤에 바로 마시고, 이 대사 뒤에 머릿속 연타 기믹 시작
@@ -205,8 +205,8 @@ public static class Stage1Dialogues
         switch (limbId)
         {
             case "bear_left_arm": return "소파 쿠션 사이에… 곰돌이 왼팔이다.";
-            case "bear_right_arm": return "전자레인지에 왜 이게 있어?";
-            case "bear_left_leg": return "텅 빈 보드에… 못으로 박혀 있어.";
+            case "bear_right_arm": return "냄비에 왜 이게 있어?";
+            case "bear_left_leg": return "텅 빈 액자에… 못으로 박혀 있어.";
             case "bear_right_leg": return "…변기 속에서 나오다니. 불쌍한 녀석.";
             default: return "곰돌이 팔다리를 찾았다.";
         }
@@ -270,7 +270,7 @@ public static class Stage1Dialogues
 
     public static List<DialogueLine> FridgeLocked() => new List<DialogueLine>
     {
-        Narrate("냉장고 문에 숫자 키패드 잠금장치가 달려 있다."),
+        Narrate("하트 자석 아래에 숫자 잠금장치가 숨어 있다."),
         Think("…냉장고를 대체 왜 잠가 놓은 거지?"),
     };
 

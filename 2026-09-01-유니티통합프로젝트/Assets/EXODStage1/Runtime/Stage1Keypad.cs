@@ -11,10 +11,15 @@ using UnityEngine.UI;
 /// </summary>
 public sealed class Stage1Keypad : MonoBehaviour
 {
-    private static readonly Color DeviceColor = new Color(0.10f, 0.10f, 0.11f, 1f);
-    private static readonly Color KeyColor = new Color(0.26f, 0.26f, 0.28f, 1f);
-    private static readonly Color ScreenColor = new Color(0.10f, 0.17f, 0.12f, 1f);
-    private static readonly Color ScreenTextColor = new Color(0.55f, 0.95f, 0.60f, 1f);
+    // 초록 #143025 · 분홍 #D6978B (사용자 지정 2026-12-18)
+    private static readonly Color DeviceColor = new Color32(0x14, 0x30, 0x25, 0xFF);
+    private static readonly Color KeyColor = new Color32(0xD6, 0x97, 0x8B, 0xFF);
+    private static readonly Color KeyHighlightColor = new Color32(0xE6, 0xB3, 0xA9, 0xFF);
+    private static readonly Color KeyPressedColor = new Color32(0xAD, 0x73, 0x68, 0xFF);
+    private static readonly Color KeyTextColor = new Color32(0x14, 0x30, 0x25, 0xFF);
+    private static readonly Color OutlineColor = new Color32(0xD6, 0x97, 0x8B, 0xFF);
+    private static readonly Color ScreenColor = new Color32(0x0B, 0x1C, 0x15, 0xFF);
+    private static readonly Color ScreenTextColor = new Color32(0xD6, 0x97, 0x8B, 0xFF);
     private static readonly Color LedLocked = new Color(0.85f, 0.12f, 0.12f, 1f);
     private static readonly Color LedOpen = new Color(0.20f, 0.90f, 0.30f, 1f);
 
@@ -215,7 +220,7 @@ public sealed class Stage1Keypad : MonoBehaviour
         Image body = CreateRounded("키패드 본체", root.transform, DeviceColor);
         Place(body.rectTransform, Vector2.zero, new Vector2(440f, 640f));
         Outline outline = body.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0.32f, 0.32f, 0.34f, 1f);
+        outline.effectColor = OutlineColor;
         outline.effectDistance = new Vector2(3f, -3f);
 
         Image screen = CreateRounded("화면", body.transform, ScreenColor);
@@ -252,13 +257,13 @@ public sealed class Stage1Keypad : MonoBehaviour
         Button button = key.gameObject.AddComponent<Button>();
         ColorBlock colors = button.colors;
         colors.normalColor = KeyColor;
-        colors.highlightedColor = new Color(0.36f, 0.36f, 0.39f, 1f);
-        colors.pressedColor = new Color(0.55f, 0.55f, 0.58f, 1f);
+        colors.highlightedColor = KeyHighlightColor;
+        colors.pressedColor = KeyPressedColor;
         colors.selectedColor = KeyColor;
         button.colors = colors;
         button.onClick.AddListener(onClick);
 
-        Color textColor = label == "X" ? new Color(0.95f, 0.45f, 0.45f, 1f) : new Color(0.92f, 0.92f, 0.92f, 1f);
+        Color textColor = label == "X" ? new Color(0.55f, 0.10f, 0.12f, 1f) : KeyTextColor;
         TextMeshProUGUI text = CreateText("글자", key.transform, label, 44f, textColor);
         Stretch(text.rectTransform);
     }

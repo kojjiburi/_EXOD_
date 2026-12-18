@@ -31,6 +31,13 @@ public class PasswordDrawer : MonoBehaviour
     private int lastTypedLength;
     private GameObject numberPad;   // [터치] 숫자 패드 (처음 열 때 만듦)
 
+    // 서랍 비밀번호 창 색: 초록 #143025 · 분홍 #D6978B (사용자 지정 2026-12-18). 씬은 그대로 두고 처음 열 때 칠함.
+    private static readonly Color ThemeGreen = new Color32(0x14, 0x30, 0x25, 0xFF);
+    private static readonly Color ThemePink = new Color32(0xD6, 0x97, 0x8B, 0xFF);
+    private static readonly Color ThemePinkLight = new Color32(0xE6, 0xB3, 0xA9, 0xFF);
+    private static readonly Color ThemePinkDark = new Color32(0xAD, 0x73, 0x68, 0xFF);
+    private bool themeApplied;
+
     public bool IsUnlocked => isUnlocked;
     public bool IsKeyCollected => isKeyCollected;
     public string KeyItemId => keyItemId;
@@ -106,6 +113,7 @@ public class PasswordDrawer : MonoBehaviour
         passwordPanel.SetActive(true);
         passwordInput.text = string.Empty;
         EnsureNumberPad();
+        ApplyTheme();
         FocusInput();
 
         if (resultText != null)
@@ -177,6 +185,69 @@ public class PasswordDrawer : MonoBehaviour
         EXODSound.Play("keypad_press", 0.6f);
     }
 
+    // 서랍 비밀번호 창(상자·입력칸·확인/뒤로 버튼·글자)을 초록·분홍으로
+    private void ApplyTheme()
+    {
+        if (themeApplied || passwordInput == null)
+            return;
+        themeApplied = true;
+
+        Transform box = passwordInput.transform.parent;
+        if (box != null && box.TryGetComponent(out Image boxImage))
+        {
+            boxImage.color = ThemeGreen;
+            AddThemeOutline(boxImage.gameObject);
+        }
+        if (box != null)
+        {
+            foreach (TextMeshProUGUI text in box.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (numberPad != null && text.transform.IsChildOf(numberPad.transform))
+                    continue;
+                if (text.transform.IsChildOf(passwordInput.transform))
+                    continue;
+                if (text.GetComponentInParent<Button>() != null)
+                    continue;
+                text.color = text == resultText ? ThemePinkLight : ThemePink;   // 제목·안내 문구
+            }
+        }
+
+        // 입력칸: 분홍 바탕에 초록 숫자
+        if (passwordInput.TryGetComponent(out Image fieldImage))
+            fieldImage.color = ThemePink;
+        if (passwordInput.textComponent != null)
+            passwordInput.textComponent.color = ThemeGreen;
+        if (passwordInput.placeholder is Graphic placeholder)
+            placeholder.color = new Color(ThemeGreen.r, ThemeGreen.g, ThemeGreen.b, 0.4f);
+        passwordInput.caretColor = ThemeGreen;
+        passwordInput.selectionColor = new Color(ThemeGreen.r, ThemeGreen.g, ThemeGreen.b, 0.3f);
+
+        // [확인]/[뒤로]: 분홍 바탕에 초록 글자
+        foreach (Button button in new[] { confirmButton, backButton })
+        {
+            if (button == null)
+                continue;
+            if (button.TryGetComponent(out Image image))
+                image.color = Color.white;
+            ColorBlock colors = button.colors;
+            colors.normalColor = ThemePink;
+            colors.highlightedColor = ThemePinkLight;
+            colors.pressedColor = ThemePinkDark;
+            colors.selectedColor = ThemePink;
+            button.colors = colors;
+            foreach (TextMeshProUGUI text in button.GetComponentsInChildren<TextMeshProUGUI>(true))
+                text.color = ThemeGreen;
+        }
+    }
+
+    private static void AddThemeOutline(GameObject target)
+    {
+        if (!target.TryGetComponent(out Outline outline))
+            outline = target.AddComponent<Outline>();
+        outline.effectColor = ThemePink;
+        outline.effectDistance = new Vector2(3f, -3f);
+    }
+
     // 입력 상자 오른쪽에 3×4 숫자 패드: 1 2 3 / 4 5 6 / 7 8 9 / ← 0 확인
     private void EnsureNumberPad()
     {
@@ -196,8 +267,8 @@ public class PasswordDrawer : MonoBehaviour
         padRect.pivot = new Vector2(0f, 0.5f);
         padRect.anchoredPosition = new Vector2(24f, 0f);
         padRect.sizeDelta = padSize;
-        Image boxImage = box.GetComponent<Image>();
-        numberPad.GetComponent<Image>().color = boxImage != null ? boxImage.color : new Color(0.11f, 0.075f, 0.07f, 0.98f);
+        numberPad.GetComponent<Image>().color = ThemeGreen;
+        AddThemeOutline(numberPad);
 
         TMP_FontAsset font = resultText != null ? resultText.font : null;
         string[] labels = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0", "확인" };
@@ -215,7 +286,10 @@ public class PasswordDrawer : MonoBehaviour
             keyRect.sizeDelta = new Vector2(key, key);
 
             bool isConfirm = labels[i] == "확인";
-            keyObject.GetComponent<Image>().color = isConfirm ? new Color(0.38f, 0.10f, 0.09f, 1f) : new Color(0.92f, 0.88f, 0.80f, 1f);
+            // 숫자 키 분홍, [확인] 초록 + 분홍 테두리
+            keyObject.GetComponent<Image>().color = isConfirm ? ThemeGreen : ThemePink;
+            if (isConfirm)
+                AddThemeOutline(keyObject);
 
             GameObject labelObject = new GameObject("글자", typeof(RectTransform), typeof(TextMeshProUGUI));
             labelObject.transform.SetParent(keyObject.transform, false);
@@ -229,7 +303,7 @@ public class PasswordDrawer : MonoBehaviour
             label.text = labels[i];
             label.fontSize = isConfirm ? 30f : 44f;
             label.alignment = TextAlignmentOptions.Center;
-            label.color = isConfirm ? Color.white : new Color(0.18f, 0.06f, 0.05f);
+            label.color = isConfirm ? ThemePink : ThemeGreen;
             label.raycastTarget = false;
 
             Button button = keyObject.GetComponent<Button>();

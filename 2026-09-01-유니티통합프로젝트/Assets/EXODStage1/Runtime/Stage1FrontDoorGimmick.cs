@@ -19,8 +19,11 @@ public sealed class Stage1FrontDoorGimmick : MonoBehaviour
 {
     private const string LobbySceneName = "StartScenes";
 
-    // 복도 배경 그림(1920x1080) 기준 현관문 위치 비율
-    private static readonly Rect DoorArea = Rect.MinMaxRect(0.469f, 0.500f, 0.526f, 0.648f);
+    // 예전 복도 배경 그림(1920x1080) 기준 현관문 위치 비율
+    private static readonly Rect OldDoorArea = Rect.MinMaxRect(0.469f, 0.500f, 0.526f, 0.648f);
+
+    // 새 복도 배경(RoomBackgrounds, 2026-12-18)이면 가운데 하트 문
+    private static Rect DoorArea => RoomBackgrounds.Pick(RoomBackgrounds.Hallway, RoomBackgrounds.FrontDoorRect, OldDoorArea);
 
     private bool hasLooked;
     private bool isPasswordSolved;

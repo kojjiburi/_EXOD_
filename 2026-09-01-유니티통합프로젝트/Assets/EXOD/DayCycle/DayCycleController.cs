@@ -44,12 +44,9 @@ public sealed class DayCycleController : MonoBehaviour
 
     private const string GoldenKeyItemId = "golden_key";
     private const string BedroomViewName = "침실 기믹 화면";
-    private const float ReferenceWidth = 1920f;
-    private const float ReferenceHeight = 1080f;
 
-    // 침대 클릭 영역 (침실 그림 1920x1080 기준, 위쪽이 y=0)
-    // 베개·사진 조사 영역과 서랍장 조사 영역을 피해 이불 아랫부분만 잡습니다.
-    private static readonly RectInt BedRect = new RectInt(580, 620, 680, 180);
+    // 침대 클릭 영역·베개 사진 조사 영역은 침실 배경 그림에 맞춰 BedroomBackground에서 정합니다. (새 침실 배경 2026-11-13)
+    // 베개 쪽은 사진 조사 영역이 먼저 받음
 
     private static readonly string[] FirstWarningLines =
     {
@@ -391,10 +388,7 @@ public sealed class DayCycleController : MonoBehaviour
         bedButton.transform.SetAsFirstSibling();
 
         RectTransform rect = bedButton.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(BedRect.xMin / ReferenceWidth, 1f - BedRect.yMax / ReferenceHeight);
-        rect.anchorMax = new Vector2(BedRect.xMax / ReferenceWidth, 1f - BedRect.yMin / ReferenceHeight);
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
+        BedroomBackground.SetAnchors(rect, BedroomBackground.CurrentBedRect);
 
         Image image = bedButton.GetComponent<Image>();
         image.color = new Color(1f, 1f, 1f, 0f); // 보이지 않는 클릭 영역

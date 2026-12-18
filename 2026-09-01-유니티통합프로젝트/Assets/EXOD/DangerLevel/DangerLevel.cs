@@ -657,6 +657,7 @@ public sealed class DangerLevel : MonoBehaviour
     public static void GimmickSolved()
     {
         SolvedCount++;
+        GameRecord.OnGimmickSolved();   // 기록 점수 (기믹 클리어 보너스)
         if (Instance != null && Instance.CountsNow())
             Instance.Add(Scaled(GimmickSolvedAmount));
     }
@@ -774,6 +775,7 @@ public sealed class DangerLevel : MonoBehaviour
         StopVisitFootsteps(0.4f);
         EXODSound.Play(DoorBurstSound);
         yield return new WaitForSecondsRealtime(0.5f);
+        GameRecord.OnRoomVisit();   // 기록 점수 (방에 있을 때 찾아옴 -200)
         PlayCutscene(Stage1Dialogues.VisitRoomCheck(), () =>
         {
             EXODSound.Play(FootstepSound);
@@ -813,6 +815,7 @@ public sealed class DangerLevel : MonoBehaviour
         PlayVisitFootsteps();
         yield return new WaitForSecondsRealtime(1.5f);
         StopVisitFootsteps(0.4f);
+        GameRecord.OnRoomVisit();   // 기록 점수 (방에 있을 때 찾아옴 -200)
         PlayCutscene(Stage1Dialogues.VisitBedtime(), FinishAppear);
     }
 
@@ -874,6 +877,7 @@ public sealed class DangerLevel : MonoBehaviour
 
         if (inRoom)
         {
+            GameRecord.OnRoomVisit();   // 기록 점수 (방에 있을 때 찾아옴 -200)
             PlayCutscene(Stage1Dialogues.VisitSafe(), FinishAppear);
             return;
         }
