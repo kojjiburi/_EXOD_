@@ -41,8 +41,45 @@ public static class BedroomClueStory
                 case "bedroom_memo":
                     Apply(item, LoadSprite(MemoPath), Stage1Dialogues.BedroomMemoOpening, Stage1Dialogues.BedroomMemoFirst, Stage1Dialogues.BedroomMemoRepeat);
                     break;
+                case "bedroom_drawer":
+                    ApplyDrawer(item);
+                    break;
             }
         }
+    }
+
+    // 서랍장 확대 그림: 새 침실 배경의 서랍장에서 따온 그림 (잠김 / 열림+열쇠 / 열림 빈, 2026-12-18)
+    // 새 배경이 아니면 예전 그림 그대로 둡니다.
+    private const string DrawerLockedPath = "EXODStage1/Clue_Drawer_Locked";
+    private const string DrawerOpenKeyPath = "EXODStage1/Clue_Drawer_Open_Key";
+    private const string DrawerOpenEmptyPath = "EXODStage1/Clue_Drawer_Open_Empty";
+
+    private static void ApplyDrawer(InspectableItem item)
+    {
+        // 새 서랍장 그림 파일이 없으면 씬에 있는 예전 그림 그대로 (경고 없이)
+        if (!BedroomBackground.IsActive || Resources.Load<Texture2D>(DrawerLockedPath) == null)
+            return;
+
+        Sprite locked = LoadSprite(DrawerLockedPath);
+        if (locked != null)
+            Set(item, "detailSprite", locked);
+
+        foreach (PasswordDrawer drawer in Object.FindObjectsByType<PasswordDrawer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            SetField(drawer, "openedDrawerSprite", LoadSprite(DrawerOpenKeyPath));
+            SetField(drawer, "emptyOpenedDrawerSprite", LoadSprite(DrawerOpenEmptyPath));
+        }
+    }
+
+    private static void SetField(object target, string field, Sprite value)
+    {
+        if (value == null)
+            return;
+        FieldInfo info = target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance);
+        if (info != null)
+            info.SetValue(target, value);
+        else
+            Debug.LogWarning("[BedroomClueStory] " + target.GetType().Name + "에 " + field + " 칸이 없습니다.");
     }
 
     private static void Apply(InspectableItem item, Sprite detail, string[] opening, string[] first, string[] repeat)

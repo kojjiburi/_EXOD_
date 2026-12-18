@@ -39,17 +39,18 @@ public sealed class RestroomGimmick : MonoBehaviour
     private const float ReferenceHeight = 1080f;
 
     // 원본 그림(1920x1080)에서의 위치: x0, y0(위), x1, y1(아래)
-    private static readonly RectInt TowelRect = FromCorners(526, 0, 785, 72);
-    private static readonly RectInt SafeRect = FromCorners(1318, 5, 1518, 184);
-    private static readonly RectInt SafeBlockRect = FromCorners(1364, 25, 1518, 183);
+    // 새 화장실 배경(RoomBackgrounds, 2026-12-18)이면 새 그림 속 자리로: 오른쪽 선반 수건 / 오른쪽 아래 다이얼 수납장 = 금고 / 변기 물통 위 버튼
+    private static RectInt TowelRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathTowelRect, FromCorners(526, 0, 785, 72));
+    private static RectInt SafeRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathSafeRect, FromCorners(1318, 5, 1518, 184));
+    private static RectInt SafeBlockRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathSafeRect, FromCorners(1364, 25, 1518, 183));
     // 금고 안 청혼반지 (잠금판이 있던 자리 가운데)
     // 반지는 금고 바닥의 반지함(RingBox) 쿠션 틈에 꽂혀 있음 (2026-11-02: 반지만 떠 있어 보이던 것 수정)
-    private static readonly RectInt RingBoxRect = FromCorners(1393, 92, 1489, 164);
-    private static readonly RectInt RingRect = FromCorners(1414, 94, 1468, 148);
-    private static readonly RectInt ToiletButtonRect = FromCorners(490, 333, 534, 363);
+    private static RectInt RingBoxRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathRingBoxRect, FromCorners(1393, 92, 1489, 164));
+    private static RectInt RingRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathRingRect, FromCorners(1414, 94, 1468, 148));
+    private static RectInt ToiletButtonRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathToiletButtonRect, FromCorners(490, 333, 534, 363));
 
     // 손전등과 그 밖의 물건은 수건 자리 가운데에 이 크기로 놓입니다.
-    public static readonly RectInt FlashlightRect = FromCorners(596, 6, 716, 66);
+    public static RectInt FlashlightRect => RoomBackgrounds.PickBathroom(RoomBackgrounds.BathFlashlightRect, FromCorners(596, 6, 716, 66));
 
     private static readonly RectInt PassBgRect = FromCorners(534, 121, 1385, 973);
     private static readonly RectInt[] PassRects =
@@ -950,6 +951,11 @@ public sealed class RestroomGimmick : MonoBehaviour
 
     private static Sprite LoadSprite(string name)
     {
+        // 새 화장실 배경이면 새 그림에 맞춘 수건·금고·변기 버튼 그림 (RoomBackgrounds, 2026-12-18)
+        Sprite bathroomSprite = RoomBackgrounds.BathroomSprite(name);
+        if (bathroomSprite != null)
+            return bathroomSprite;
+
         Sprite sprite = Resources.Load<Sprite>(ResourceFolder + name);
         if (sprite == null)
             Debug.LogError("[Restroom] 그림을 찾을 수 없습니다: Resources/" + ResourceFolder + name);

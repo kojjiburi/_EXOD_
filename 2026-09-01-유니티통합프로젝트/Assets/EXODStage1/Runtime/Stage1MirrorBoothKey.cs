@@ -69,14 +69,21 @@ public sealed class Stage1MirrorBoothKey : MonoBehaviour
 
         GameObject go = new GameObject("손거울 (거울 미로)", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         go.transform.SetParent(restroom, false);
-        RestroomGimmick.PlaceByPixels(go.GetComponent<RectTransform>(), MirrorRect);
+        // 새 화장실 배경이면 손거울 그림 대신 가운데 벽거울을 누름 (보이지 않는 클릭 영역, 2026-12-18)
+        bool wallMirror = RoomBackgrounds.IsActive(RoomBackgrounds.Bathroom);
+        RestroomGimmick.PlaceByPixels(go.GetComponent<RectTransform>(), wallMirror ? RoomBackgrounds.BathMirrorRect : MirrorRect);
         Image image = go.GetComponent<Image>();
         image.sprite = mirror;
         image.preserveAspect = true;
+        if (wallMirror)
+        {
+            image.sprite = null;
+            image.color = new Color(1f, 1f, 1f, 0f);
+        }
 
         Button button = go.GetComponent<Button>();
         ColorBlock colors = button.colors;
-        colors.normalColor = Color.white;
+        colors.normalColor = wallMirror ? new Color(1f, 1f, 1f, 0f) : Color.white;
         colors.highlightedColor = new Color(1f, 0.92f, 0.96f, 1f);
         colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
         colors.selectedColor = colors.normalColor;

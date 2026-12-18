@@ -105,8 +105,8 @@ TextureImporter:
         serializedVersion: 2
         x: 56
         y: 32
-        width: 376
-        height: 424
+        width: 488
+        height: 488
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -134,7 +134,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Clue_Memo_0: 4147611994322279016
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

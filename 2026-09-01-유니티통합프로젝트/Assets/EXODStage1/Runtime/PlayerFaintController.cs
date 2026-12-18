@@ -216,6 +216,8 @@ public sealed class PlayerFaintController : MonoBehaviour
         ShowEndScreen(girlfriendLine, title, subtitle, style);
     }
 
+    private RawImage endingCutscene;
+
     private void ShowEndScreen(string line, string title, string subtitle, EndingStyle style)
     {
         isFainting = false;
@@ -234,6 +236,7 @@ public sealed class PlayerFaintController : MonoBehaviour
         faintText.gameObject.SetActive(false);
         SetAlpha(blackout, 1f);
         endingScreen.Hide();
+        endingCutscene.gameObject.SetActive(false);
         StartCoroutine(GameOverRoutine(line));
     }
 
@@ -247,10 +250,29 @@ public sealed class PlayerFaintController : MonoBehaviour
             yield break;
         }
 
+        // 엔딩 컷신 그림 (사용자 그림 2026-12-18): 검은 화면에서 천천히 나타난 뒤 그 위에 마지막 대사
+        Texture2D cutscene = LoadEndingCutscene(pendingStyle);
+        if (cutscene != null)
+        {
+            endingCutscene.texture = cutscene;
+            endingCutscene.color = new Color(1f, 1f, 1f, 0f);
+            endingCutscene.gameObject.SetActive(true);
+            yield return new WaitForSecondsRealtime(0.4f);
+            for (float t = 0f; t < EndingCutsceneFade; t += Time.unscaledDeltaTime)
+            {
+                endingCutscene.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / EndingCutsceneFade));
+                yield return null;
+            }
+            endingCutscene.color = Color.white;
+            yield return new WaitForSecondsRealtime(EndingCutsceneHold);
+        }
+
         gameOverLineRoot.SetActive(true);
         MatchTeamDialogueBox();
         ShowTalkPortrait(false);   // 대사용 왼쪽 그림은 끄고 가운데 큰 그림만
         if (gameOverPortrait != null)
+            gameOverPortrait.gameObject.SetActive(cutscene == null);   // 컷신 그림이 있으면 가운데 큰 그림은 안 띄움
+        if (gameOverPortrait != null && cutscene == null)
         {
             gameOverPortrait.gameObject.SetActive(true);
             Sprite face = pendingStyle == EndingStyle.Proposal ? DialoguePortrait.LoadSweetPortrait() : null;
@@ -294,6 +316,8 @@ public sealed class PlayerFaintController : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(gameOverLineHold);
 
+        if (cutscene != null)
+            StartCoroutine(FadeOutEndingCutscene(0.8f));
         yield return FadeGroup(gameOverLineGroup, 1f, 0f, 0.8f);
         gameOverLineRoot.SetActive(false);
         if (portraitRect != null)
@@ -301,6 +325,34 @@ public sealed class PlayerFaintController : MonoBehaviour
 
         EXODSound.StopHeartbeat(0.3f);
         endingScreen.Show(pendingTitle, pendingSubtitle, pendingStyle);
+    }
+
+    // ─── 엔딩 컷신 그림 (사용자 그림 2026-12-18) ───
+    // 간호 엔딩(GameOver) = EndingCutscene_Nursing, 순응 엔딩(Submission) = EndingCutscene_Submission (Resources/EXODStage1, 1920x1080)
+    // 다른 엔딩도 그림을 넣으려면 아래 switch에 한 줄 추가하면 됩니다. 그림 파일이 없으면 예전처럼 가운데 여자친구 그림.
+    private const float EndingCutsceneFade = 1.6f;
+    private const float EndingCutsceneHold = 1.2f;
+
+    private static Texture2D LoadEndingCutscene(EndingStyle style)
+    {
+        string name;
+        switch (style)
+        {
+            case EndingStyle.GameOver: name = "EndingCutscene_Nursing"; break;
+            case EndingStyle.Submission: name = "EndingCutscene_Submission"; break;
+            default: return null;
+        }
+        return Resources.Load<Texture2D>("EXODStage1/" + name);
+    }
+
+    private IEnumerator FadeOutEndingCutscene(float duration)
+    {
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            endingCutscene.color = new Color(1f, 1f, 1f, 1f - t / duration);
+            yield return null;
+        }
+        endingCutscene.gameObject.SetActive(false);
     }
 
     // ═══════════════════════════════════════════════════
@@ -663,16 +715,7 @@ public sealed class PlayerFaintController : MonoBehaviour
         isGameOver = false;
     }
 
-    // ─── 1. 침대 → 순응 엔딩: 침실로 끌려가 저절로 5번 연속으로 잠 ───────────────
-
-    private static readonly string[] SleepLines =
-    {
-        null, null,
-        "자고 바로 또자서그런가? 몸이 약간 찌뿌둥하다",
-        "하암... 다시 누울까? 포근하네..",
-        ".. 여기서 계속 사는것도 좋을지도?",
-        "여기서 살자.",
-    };
+    // ─── 1. 침대 → 순응 엔딩: 침실로 가서 바로 순응 대사 (5번 연속으로 자는 연출은 뺌, 사용자 요청 2026-12-18) ───────────────
 
     private IEnumerator BedEndingRoutine()
     {
@@ -685,33 +728,10 @@ public sealed class PlayerFaintController : MonoBehaviour
         if (SliderManager.Instance != null)
             SliderManager.Instance.GoToRoom("침실");
 
-        int day = GManager.Instance != null ? GManager.Instance.Day : 1;
-        for (int slept = 0; ; slept++)
-        {
-            faintText.gameObject.SetActive(false);
-            yield return Fade(blackout, 1f, 0f, 0.7f);
+        faintText.gameObject.SetActive(false);
+        yield return Fade(blackout, 1f, 0f, 0.7f);
 
-            if (slept >= 2)
-                yield return Say(null, SleepLines[slept], 1.6f);
-            if (slept >= 5)
-                break;
-
-            // 침대를 누르고 [넘어간다]가 저절로 눌림
-            ShowLineBox(null);
-            gameOverLineGroup.alpha = 1f;
-            yield return TypeLine("다음 일차로 넘어갈까?", 0.03f);
-            yield return WaitChoice(new[] { "넘어간다", "아직 아니다" }, 0);
-            gameOverLineGroup.alpha = 0f;
-
-            yield return Fade(blackout, 0f, 1f, 0.6f);
-            day++;
-            faintText.text = "DAY " + day;
-            SetHudDay(day);   // 화면 위쪽 DAY 표시도 같이 (실제 일차 값은 그대로)
-            faintText.gameObject.SetActive(true);
-            yield return new WaitForSecondsRealtime(1.1f);
-        }
-
-        // "여기서 살자." 뒤 순응 대사 (일반 게임의 침대 연속 잠과 같은 대사, 저절로 넘어감)
+        // 순응 대사 (일반 게임의 침대 연속 잠과 같은 대사, 저절로 넘어감)
         foreach (DialogueLine line in Stage1Dialogues.BedSubmission())
         {
             if (line.text != null && line.text.Contains("철컥"))
@@ -723,13 +743,6 @@ public sealed class PlayerFaintController : MonoBehaviour
         HandOff();
         ShowEnding(Stage1Dialogues.PotionEndingLine, Stage1Dialogues.PotionEndingTitle,
             Stage1Dialogues.PotionEndingSubtitle, EndingStyle.Submission);
-    }
-
-    private static void SetHudDay(int day)
-    {
-        foreach (DayText hud in FindObjectsByType<DayText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (hud != null && hud.DAY != null)
-                hud.DAY.text = "DAY " + day;
     }
 
     // ─── 2. 반지 → 청혼 엔딩: 화장실, 금고 열린 채로 반지 (집지 않는다 없음) ───────────────
@@ -843,6 +856,13 @@ public sealed class PlayerFaintController : MonoBehaviour
         blackout = CreateImage("암전", overlayRoot.transform, Color.black);
         Stretch(blackout.rectTransform);
         SetAlpha(blackout, 0f);
+
+        // 엔딩 컷신 그림 (암전 위, 마지막 대사 아래)
+        endingCutscene = new GameObject("엔딩 컷신", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+        endingCutscene.transform.SetParent(overlayRoot.transform, false);
+        Stretch(endingCutscene.rectTransform);
+        endingCutscene.raycastTarget = false;
+        endingCutscene.gameObject.SetActive(false);
 
         faintText = CreateText("기절 문구", overlayRoot.transform, Stage1Dialogues.FaintText, 44f,
             new Color(0.85f, 0.85f, 0.85f, 1f));

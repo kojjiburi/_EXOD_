@@ -768,6 +768,17 @@ public sealed class StartScreen : MonoBehaviour
 
     // ─── 엔딩 목록 창 (EndingCollection) ─────────────────
 
+    // 사용자 스케치(2026-12-18): 검은 틀 안에 세로 칸 4개, 칸 아래쪽에 가로 회색 띠(제목), 맨 아래 검은 띠(닫기)
+    // 좌표는 1920x1080 화면 기준 스케치 값: 창 (113,104)~(1797,928), 칸 위 41 / 칸 높이 622, 회색 띠는 칸 위에서 433~547
+    private const float EndingsWindowWidth = 1684f;
+    private const float EndingsWindowHeight = 824f;
+    private const float EndingsBorder = 32f;      // 창 왼쪽·오른쪽 틀 두께
+    private const float EndingsGap = 36f;         // 칸 사이 기둥 두께
+    private const float EndingsPanelTop = 41f;    // 창 위쪽 틀 두께
+    private const float EndingsPanelHeight = 622f;
+    private const float EndingsBandTop = 433f;    // 칸 위에서 회색 띠까지
+    private const float EndingsBandHeight = 114f;
+
     private void BuildEndingsPanel()
     {
         Image dim = CreateImage("엔딩 목록", canvasRoot, new Color(0f, 0f, 0f, 0.82f));
@@ -775,15 +786,14 @@ public sealed class StartScreen : MonoBehaviour
         dim.raycastTarget = true;
         endingsPanel = dim.gameObject;
 
-        Image window = CreateImage("엔딩 목록 창", dim.rectTransform, new Color(0.07f, 0.04f, 0.05f, 1f));
-        Place(window.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1640f, 800f), Vector2.zero);
-        Outline outline = window.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0.45f, 0.06f, 0.1f, 1f);
-        outline.effectDistance = new Vector2(3f, -3f);
+        Image window = CreateImage("엔딩 목록 창", dim.rectTransform, Color.black);
+        Place(window.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(EndingsWindowWidth, EndingsWindowHeight), new Vector2(-5f, 24f));
         endingsWindow = window.rectTransform;
 
+        // 맨 아래 검은 띠 가운데 [닫기]
+        float bottomBar = EndingsWindowHeight - EndingsPanelTop - EndingsPanelHeight;
         Image close = CreateImage("닫기", window.rectTransform, Color.white);
-        Place(close.rectTransform, new Vector2(0.5f, 0f), new Vector2(220f, 70f), new Vector2(0f, 65f));
+        Place(close.rectTransform, new Vector2(0.5f, 0f), new Vector2(220f, 70f), new Vector2(0f, bottomBar * 0.5f));
         Button closeButton = close.gameObject.AddComponent<Button>();
         ColorBlock colors = closeButton.colors;
         colors.normalColor = new Color(0.20f, 0.14f, 0.14f, 1f);
@@ -800,7 +810,7 @@ public sealed class StartScreen : MonoBehaviour
         endingsPanel.SetActive(false);
     }
 
-    // 열 때마다 카드를 새로 만듭니다. (기록이 바뀌었을 수 있으므로)
+    // 열 때마다 칸을 새로 만듭니다. (기록이 바뀌었을 수 있으므로)
     private void BuildEndingCards()
     {
         Transform old = endingsWindow.Find("내용");
@@ -810,46 +820,72 @@ public sealed class StartScreen : MonoBehaviour
         RectTransform content = new GameObject("내용", typeof(RectTransform)).GetComponent<RectTransform>();
         content.SetParent(endingsWindow, false);
         Stretch(content);
+        content.SetAsFirstSibling();   // [닫기]가 위에 오게
 
         EndingCollection.Entry[] entries = EndingCollection.Entries;
-        TextMeshProUGUI heading = CreateText("제목", content,
-            "엔딩 목록  <size=60%><color=#9A8F93>" + EndingCollection.SeenCount + " / " + entries.Length + "</color></size>",
-            52f, TitleColor);
-        Place(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(1000f, 90f), new Vector2(0f, -75f));
+        int count = entries.Length;
+        float panelWidth = (EndingsWindowWidth - EndingsBorder * 2f - EndingsGap * (count - 1)) / count;
+        for (int i = 0; i < count; i++)
+        {
+            float left = EndingsBorder + i * (panelWidth + EndingsGap);
+            BuildEndingCard(content, entries[i], left, panelWidth);
+        }
 
-        const float cardWidth = 360f;
-        const float gap = 30f;
-        float startX = -(entries.Length - 1) * (cardWidth + gap) * 0.5f;
-        for (int i = 0; i < entries.Length; i++)
-            BuildEndingCard(content, entries[i], new Vector2(startX + i * (cardWidth + gap), 15f), new Vector2(cardWidth, 500f));
+        // 맨 아래 검은 띠 왼쪽: 본 엔딩 수
+        float bottomBar = EndingsWindowHeight - EndingsPanelTop - EndingsPanelHeight;
+        TextMeshProUGUI heading = CreateText("제목", content,
+            "엔딩 목록  <size=70%><color=#9A8F93>" + EndingCollection.SeenCount + " / " + count + "</color></size>",
+            40f, TitleColor);
+        heading.alignment = TextAlignmentOptions.Left;
+        heading.rectTransform.anchorMin = heading.rectTransform.anchorMax = new Vector2(0f, 0f);
+        heading.rectTransform.pivot = new Vector2(0f, 0.5f);
+        heading.rectTransform.sizeDelta = new Vector2(600f, 70f);
+        heading.rectTransform.anchoredPosition = new Vector2(EndingsBorder + 10f, bottomBar * 0.5f);
     }
 
-    private void BuildEndingCard(RectTransform parent, EndingCollection.Entry entry, Vector2 position, Vector2 size)
+    private void BuildEndingCard(RectTransform parent, EndingCollection.Entry entry, float left, float width)
     {
         bool seen = EndingCollection.IsSeen(entry.Style);
         Color accent = entry.Accent;
 
-        Image card = CreateImage(seen ? entry.Title : "???", parent,
-            seen ? new Color(0.13f, 0.08f, 0.10f, 1f) : new Color(0.05f, 0.04f, 0.045f, 1f));
-        Place(card.rectTransform, new Vector2(0.5f, 0.5f), size, position);
-        Outline outline = card.gameObject.AddComponent<Outline>();
-        outline.effectColor = seen ? accent : new Color(0.22f, 0.2f, 0.21f, 1f);
-        outline.effectDistance = new Vector2(2f, -2f);
+        // 칸 (창 왼쪽 위 기준)
+        Image panel = CreateImage(seen ? entry.Title : "???", parent, new Color(0.06f, 0.05f, 0.055f, 1f));
+        RectTransform rect = panel.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(width, EndingsPanelHeight);
+        rect.anchoredPosition = new Vector2(left, -EndingsPanelTop);
 
-        // 위쪽 색 띠
-        Image band = CreateImage("색 띠", card.rectTransform, seen ? accent : new Color(0.16f, 0.15f, 0.16f, 1f));
+        // 칸 그림: 칸 높이에 맞추고 남는 양옆만 잘라 냄 (맨 위 초록 선 4px도 틀 밖으로)
+        Texture2D art = EndingCollection.LoadCardTexture(entry, seen);
+        if (art != null)
+        {
+            RawImage picture = new GameObject("엔딩 그림", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+            picture.transform.SetParent(rect, false);
+            picture.texture = art;
+            picture.raycastTarget = false;
+            Stretch(picture.rectTransform);
+            const float hiddenTop = 4f;
+            float visibleHeight = (art.height - hiddenTop) / art.height;
+            float visibleWidth = Mathf.Min(1f, (width / EndingsPanelHeight) / (art.width / (art.height - hiddenTop)));
+            picture.uvRect = new Rect((1f - visibleWidth) * 0.5f, 0f, visibleWidth, visibleHeight);
+        }
+
+        // 회색 띠: 제목
+        Image band = CreateImage("제목 띠", rect, new Color(0.18f, 0.17f, 0.18f, art != null ? 0.82f : 1f));
+        band.raycastTarget = false;
         band.rectTransform.anchorMin = new Vector2(0f, 1f);
         band.rectTransform.anchorMax = new Vector2(1f, 1f);
         band.rectTransform.pivot = new Vector2(0.5f, 1f);
-        band.rectTransform.sizeDelta = new Vector2(0f, 12f);
-        band.rectTransform.anchoredPosition = Vector2.zero;
+        band.rectTransform.sizeDelta = new Vector2(0f, EndingsBandHeight);
+        band.rectTransform.anchoredPosition = new Vector2(0f, -EndingsBandTop);
 
         if (!seen)
         {
-            TextMeshProUGUI unknown = CreateText("???", card.rectTransform, "???", 72f, new Color(0.35f, 0.32f, 0.33f, 1f));
-            Place(unknown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(size.x, 120f), new Vector2(0f, 30f));
-            TextMeshProUGUI locked = CreateText("아직", card.rectTransform, "아직 보지 못한 엔딩", 26f, new Color(0.32f, 0.29f, 0.30f, 1f));
-            Place(locked.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(size.x, 50f), new Vector2(0f, -60f));
+            TextMeshProUGUI unknown = CreateText("???", band.rectTransform, "???", 48f, new Color(0.55f, 0.5f, 0.52f, 1f));
+            Place(unknown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width, 56f), new Vector2(0f, 14f));
+            TextMeshProUGUI locked = CreateText("아직", band.rectTransform, "아직 보지 못한 엔딩", 22f, new Color(0.5f, 0.46f, 0.48f, 1f));
+            Place(locked.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width, 30f), new Vector2(0f, -30f));
             return;
         }
 
@@ -863,34 +899,36 @@ public sealed class StartScreen : MonoBehaviour
             main = main.Substring(0, split);
         }
 
-        TextMeshProUGUI titleText = CreateText("제목", card.rectTransform, main, 44f, accent);
-        Place(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(size.x - 30f, 70f), new Vector2(0f, -70f));
+        TextMeshProUGUI titleText = CreateText("제목", band.rectTransform, main, 38f, accent);
+        Place(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width - 20f, 50f), new Vector2(0f, 22f));
         if (!string.IsNullOrEmpty(sub))
         {
-            TextMeshProUGUI subText = CreateText("부제", card.rectTransform, sub, 32f, Color.white);
-            subText.enableWordWrapping = false;   // 부제가 길면 한 줄 안에 들어가게 글자만 줄임
+            TextMeshProUGUI subText = CreateText("부제", band.rectTransform, sub, 26f, Color.white);
+            subText.enableWordWrapping = false;
             subText.enableAutoSizing = true;
-            subText.fontSizeMin = 20f;
-            subText.fontSizeMax = 32f;
-            Place(subText.rectTransform, new Vector2(0.5f, 1f), new Vector2(size.x - 30f, 50f), new Vector2(0f, -125f));
+            subText.fontSizeMin = 16f;
+            subText.fontSizeMax = 26f;
+            Place(subText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width - 24f, 40f), new Vector2(0f, -26f));
         }
 
-        Image line = CreateImage("구분선", card.rectTransform, new Color(accent.r, accent.g, accent.b, 0.5f));
-        Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(size.x - 80f, 2f), new Vector2(0f, -165f));
-
-        if (!string.IsNullOrEmpty(entry.Subtitle))
-        {
-            TextMeshProUGUI desc = CreateText("설명", card.rectTransform, entry.Subtitle, 25f, TextColor);
-            Place(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(size.x - 50f, 150f), new Vector2(0f, -250f));
-            desc.enableWordWrapping = true;
-        }
-
+        // 띠 아래 칸 남은 자리: 마지막 대사
         if (!string.IsNullOrEmpty(entry.LastLine))
         {
-            TextMeshProUGUI quote = CreateText("마지막 대사", card.rectTransform, "“" + entry.LastLine + "”", 26f,
-                new Color(0.95f, 0.35f, 0.45f, 1f));
-            Place(quote.rectTransform, new Vector2(0.5f, 0f), new Vector2(size.x - 40f, 120f), new Vector2(0f, 80f));
+            TextMeshProUGUI quote = CreateText("마지막 대사", rect, "“" + entry.LastLine + "”", 20f, new Color(0.95f, 0.35f, 0.45f, 1f));
             quote.enableWordWrapping = true;
+            quote.enableAutoSizing = true;
+            quote.fontSizeMin = 14f;
+            quote.fontSizeMax = 20f;
+            float below = EndingsPanelHeight - EndingsBandTop - EndingsBandHeight;
+            Place(quote.rectTransform, new Vector2(0.5f, 0f), new Vector2(width - 24f, below - 8f), new Vector2(0f, below * 0.5f));
+        }
+
+        // 그림이 없는 엔딩은 띠 위 빈 자리에 설명
+        if (art == null && !string.IsNullOrEmpty(entry.Subtitle))
+        {
+            TextMeshProUGUI desc = CreateText("설명", rect, entry.Subtitle, 25f, TextColor);
+            desc.enableWordWrapping = true;
+            Place(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(width - 50f, 200f), new Vector2(0f, -EndingsBandTop * 0.5f));
         }
     }
 
