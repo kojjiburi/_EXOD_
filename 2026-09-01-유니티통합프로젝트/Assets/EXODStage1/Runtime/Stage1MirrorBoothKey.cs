@@ -25,6 +25,7 @@ public sealed class Stage1MirrorBoothKey : MonoBehaviour
     private const string KeyIconPath = "EXODStage1/BoothKeyIcon";
 
     private bool keyGiven;
+    private GameObject mirrorSparkles;   // 거울 반짝임 (열쇠를 얻을 때까지, 사용자 요청 2026-12-19)
     private bool opened;
     private ItemData boothKey;
 
@@ -89,8 +90,56 @@ public sealed class Stage1MirrorBoothKey : MonoBehaviour
         colors.selectedColor = colors.normalColor;
         button.colors = colors;
         button.onClick.AddListener(OnMirrorClicked);
+        mirrorSparkles = CreateSparkles(go.GetComponent<RectTransform>());
 
         boothKey = CreateBoothKey();
+    }
+
+    // 곰돌이 반짝임과 같은 별 (BedroomClueSparkle이 흔들고, 대화·확대 화면 중엔 숨김)
+    private static GameObject CreateSparkles(RectTransform mirror)
+    {
+        GameObject group = new GameObject("거울 반짝임", typeof(RectTransform));
+        group.transform.SetParent(mirror, false);
+        RectTransform groupRect = group.GetComponent<RectTransform>();
+        groupRect.anchorMin = Vector2.zero;
+        groupRect.anchorMax = Vector2.one;
+        groupRect.offsetMin = groupRect.offsetMax = Vector2.zero;
+
+        Sprite star = MakeStarSprite();
+        Vector2[] spots = { new Vector2(0.22f, 0.78f), new Vector2(0.8f, 0.6f), new Vector2(0.35f, 0.25f), new Vector2(0.7f, 0.88f) };
+        for (int i = 0; i < spots.Length; i++)
+        {
+            GameObject go = new GameObject("거울 반짝임 " + (i + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(BedroomClueSparkle));
+            go.transform.SetParent(group.transform, false);
+            RectTransform r = go.GetComponent<RectTransform>();
+            r.anchorMin = r.anchorMax = spots[i];
+            r.anchoredPosition = Vector2.zero;
+            r.sizeDelta = i % 2 == 0 ? new Vector2(24f, 24f) : new Vector2(16f, 16f);
+            Image image = go.GetComponent<Image>();
+            image.sprite = star;
+            image.color = i == 1 ? new Color(1f, 0.90f, 0.48f, 0.9f) : new Color(1f, 0.98f, 0.78f, 0.95f);
+            image.raycastTarget = false;
+            go.GetComponent<BedroomClueSparkle>().Configure("mirror_sparkle", Vector2.zero, i * 1.73f);
+        }
+        return group;
+    }
+
+    private static Sprite MakeStarSprite()
+    {
+        const int size = 48;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float center = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x - center) / center;
+                float dy = Mathf.Abs(y - center) / center;
+                float arm = Mathf.Min(dx + dy * 3.2f, dy + dx * 3.2f);
+                float alpha = 1f - Mathf.SmoothStep(0.18f, 1f, arm);
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Max(0f, alpha)));
+            }
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
     private void OnDestroy()
@@ -256,6 +305,8 @@ public sealed class Stage1MirrorBoothKey : MonoBehaviour
         if (keyGiven)
             return;
         keyGiven = true;
+        if (mirrorSparkles != null)
+            mirrorSparkles.SetActive(false);
         StartCoroutine(SayKeyLinesAfterClose());
     }
 

@@ -254,6 +254,23 @@ public class DialogueManager : MonoBehaviour
     //  내부 로직
     // ═══════════════════════════════════════════════════
 
+    /// <summary>
+    /// 화면에 보일 화자 이름. "얀데레"·"여주" → "여자친구", "주인공" → 시작할 때 입력한 닉네임 (사용자 요청 2026-12-19)
+    /// </summary>
+    public static string DisplaySpeaker(string raw)
+    {
+        string speaker = raw != null ? raw.Trim() : string.Empty;
+        if (speaker == "얀데레" || speaker == "여주")
+            return "여자친구";
+        if (speaker == "주인공")
+        {
+            string nickname = GameRecord.Nickname;
+            if (!string.IsNullOrEmpty(nickname))
+                return nickname;
+        }
+        return speaker;
+    }
+
     private void ShowLine(DialogueLine line)
     {
         // 이름표 처리
@@ -261,11 +278,7 @@ public class DialogueManager : MonoBehaviour
         namePanel.SetActive(showName);
         if (showName)
         {
-            string speaker = line.speakerName.Trim();
-            if (speaker == "얀데레" || speaker == "여주")
-                speaker = "여자친구";
-
-            nameText.text = speaker;
+            nameText.text = DisplaySpeaker(line.speakerName);
         }
 
         LineShown?.Invoke(line);

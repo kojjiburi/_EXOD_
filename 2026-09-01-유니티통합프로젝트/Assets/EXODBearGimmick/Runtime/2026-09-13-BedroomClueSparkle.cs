@@ -75,7 +75,7 @@ internal sealed class BedroomClueSparkleBootstrap : MonoBehaviour
             RectTransform rect = star.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = offsets[i];
-            rect.sizeDelta = i == 0 ? new Vector2(34f, 34f) : new Vector2(23f, 23f);
+            rect.sizeDelta = i == 0 ? new Vector2(22f, 22f) : new Vector2(15f, 15f);   // (2026-12-19 사용자 요청) 별 작게
 
             Image image = star.GetComponent<Image>();
             image.sprite = sparkleSprite;

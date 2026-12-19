@@ -28,6 +28,7 @@ public sealed class Stage1FrontDoorGimmick : MonoBehaviour
     private bool hasLooked;
     private bool isPasswordSolved;
     private bool isCleared;
+    private bool questionsPassed;   // 보안 질문은 한 번 통과하면 다시 안 물음 (다시 잠겨도, 사용자 요청 2026-12-19)
 
     public bool IsPasswordSolved => isPasswordSolved;
 
@@ -105,6 +106,12 @@ public sealed class Stage1FrontDoorGimmick : MonoBehaviour
 
     private void AskQuestions()
     {
+        if (questionsPassed)
+        {
+            LeaveHouse();
+            return;
+        }
+
         Stage1Room.PlayChoiceCutscene(Stage1Dialogues.FrontDoorQuestion1(), Stage1Dialogues.YesNoChoices, first =>
         {
             if (first == 0)
@@ -121,6 +128,7 @@ public sealed class Stage1FrontDoorGimmick : MonoBehaviour
                     return;
                 }
 
+                questionsPassed = true;
                 Stage1Room.PlayCutscene(Stage1Dialogues.FrontDoorPassed(), LeaveHouse);
             });
         });

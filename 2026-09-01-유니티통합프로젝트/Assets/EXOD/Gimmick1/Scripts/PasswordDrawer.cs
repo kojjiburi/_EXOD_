@@ -112,7 +112,7 @@ public class PasswordDrawer : MonoBehaviour
 
         passwordPanel.SetActive(true);
         passwordInput.text = string.Empty;
-        EnsureNumberPad();
+        // EnsureNumberPad();   // (2026-12-19 사용자 요청) 노트북으로만 하므로 터치용 숫자 패드는 안 띄움
         ApplyTheme();
         FocusInput();
 
@@ -163,8 +163,7 @@ public class PasswordDrawer : MonoBehaviour
     private void FocusInput()
     {
         passwordInput.shouldHideSoftKeyboard = true;
-        if (!Input.touchSupported)
-            passwordInput.ActivateInputField();
+        passwordInput.ActivateInputField();   // 노트북 전용 (2026-12-19): 항상 키보드 입력칸 선택
     }
 
     private void PressDigit(int digit)

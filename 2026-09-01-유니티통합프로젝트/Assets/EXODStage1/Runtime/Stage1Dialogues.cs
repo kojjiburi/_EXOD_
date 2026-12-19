@@ -101,7 +101,6 @@ public static class Stage1Dialogues
         lines.Add(Say(Girlfriend, "이따 밥 가져올게. 그때까지 얌전히 기다려야 해 ♡"));
         lines.Add(Narrate("철컥. 밖에서 문 잠기는 소리가 들렸다."));
         lines.Add(Think("…좋아. 그녀가 다시 오기 전에, 이 방부터 빠져나가자."));
-        lines.Add(Narrate("(무엇을 할지 모르겠으면 행동요령의 노란 글씨를 잘 보자)"));
         return lines;
     }
 
@@ -207,7 +206,7 @@ public static class Stage1Dialogues
             case "bear_left_arm": return "소파 쿠션 사이에… 곰돌이 왼팔이다.";
             case "bear_right_arm": return "냄비에 왜 이게 있어?";
             case "bear_left_leg": return "텅 빈 액자에… 못으로 박혀 있어.";
-            case "bear_right_leg": return "…변기 속에서 나오다니. 불쌍한 녀석.";
+            case "bear_right_leg": return "…변기에서 나오다니. 불쌍한 녀석.";
             default: return "곰돌이 팔다리를 찾았다.";
         }
     }
@@ -234,10 +233,10 @@ public static class Stage1Dialogues
     // [이지] 팔다리를 돌려준 그 자리에서 바로 보답 (BearReturn 뒤에 이어짐) — 이 대사 뒤 냉장고 비밀번호 쪽지가 퀵슬롯에 들어옴
     public static List<DialogueLine> BearSameDayGift() => new List<DialogueLine>
     {
-        Say(Bear, "아, 그리고 이거! 그녀가 몰래 숨겨 둔 쪽지예요."),
-        Say(Bear, "어딘가의 비밀번호 같아요."),
+        BearGive("아, 그리고 이거! 그녀가 몰래 숨겨 둔 쪽지예요."),
+        BearGive("어딘가의 비밀번호 같아요."),
         Say(Player, "오, 고마워."),
-        Narrate("쪽지를 펼쳐 보니 숫자가 적혀 있다. 「" + FridgePassword + "」"),
+        Narrate("쪽지를 펼쳐 보니 숫자가 적혀 있다. '" + FridgePassword + "'"),
         Think("…어디에 쓰는 번호지? 자물쇠 같은 데 쓰는 건가?"),
     };
 
@@ -245,12 +244,15 @@ public static class Stage1Dialogues
     public static List<DialogueLine> BearMorningGift() => new List<DialogueLine>
     {
         Narrate("…그녀가 나가자, 침대 밑에서 무언가 꼼지락거렸다."),
-        Say(Bear, "저기요! 밤새 집 안을 뒤졌는데… 제가 이걸 찾았어요!"),
-        Say(Bear, "그녀가 몰래 숨겨 둔 쪽지예요. 어딘가의 비밀번호 같아요."),
+        BearGive("저기요! 밤새 집 안을 뒤졌는데… 제가 이걸 찾았어요!"),
+        BearGive("그녀가 몰래 숨겨 둔 쪽지예요. 어딘가의 비밀번호 같아요."),
         Say(Player, "오, 고마워."),
-        Narrate("쪽지를 펼쳐 보니 숫자가 적혀 있다. 「" + FridgePassword + "」"),
+        Narrate("쪽지를 펼쳐 보니 숫자가 적혀 있다. '" + FridgePassword + "'"),
         Think("…어디에 쓰는 번호지? 자물쇠 같은 데 쓰는 건가?"),
     };
+
+    // 곰돌이가 쪽지를 들고 말하는 줄 (대화창 위 그림이 쪽지 든 곰으로, 2026-12-19)
+    private static DialogueLine BearGive(string text) => DialoguePortrait.WithBearGiving(Say(Bear, text));
 
     // 보답을 받기 전에 거실 곰인형을 다시 눌렀을 때
     public static List<DialogueLine> BearRewardWaiting() => new List<DialogueLine>
@@ -264,7 +266,7 @@ public static class Stage1Dialogues
 
     public static List<DialogueLine> FridgeMemo() => new List<DialogueLine>
     {
-        Narrate("냉장고에 메모가 붙어 있다. 「감, 사과, 복숭아, 파인애플」"),
+        Narrate("냉장고에 메모가 붙어 있다. 감, 사과, 복숭아, 파인애플...?"),
         Think("…장 볼 목록인가?"),
     };
 
@@ -320,12 +322,12 @@ public static class Stage1Dialogues
 
     public static List<DialogueLine> FrontDoorQuestion1() => new List<DialogueLine>
     {
-        Say(DoorLock, "[보안 질문 1] 이성 친구는 존재한다고 생각합니까?"),
+        Say(DoorLock, "[보안 질문 1] 집을 떠날 생각이 있습니까?"),
     };
 
     public static List<DialogueLine> FrontDoorQuestion2() => new List<DialogueLine>
     {
-        Say(DoorLock, "[보안 질문 2] 영원한 사랑은 존재한다고 생각합니까?"),
+        Say(DoorLock, "[보안 질문 2] 내가 하는 건 전부 당신을 위한 것이라고 믿습니까?"),
     };
 
     public static readonly string[] YesNoChoices = { "예", "아니요" };
@@ -470,7 +472,7 @@ public static class Stage1Dialogues
     {
         Narrate("아침이 밝았다. 그녀가 방 안을 천천히 둘러본다."),
         Say(Girlfriend, "…자기야."),
-        Say(Girlfriend, "이거, 왜 제자리에 없어? 「" + itemNames + "」"),
+        Say(Girlfriend, "이거, 왜 제자리에 없어? '" + itemNames + "'"),
         Say(Girlfriend, "내 물건 함부로 만지지 말랬잖아. …다음엔 진짜 화낼 거야."),
         Think("…정리하지 못했던 물건이 있었다."),
     };
@@ -553,10 +555,10 @@ public static class Stage1Dialogues
 
     private static List<DialogueLine> ProposalCutsceneLines() => new List<DialogueLine>
     {
-        Narrate("반지 안쪽에 글자가 새겨져 있다. 「영원히, 나만의 자기」"),
+        Narrate("반지 안쪽에 글자가 새겨져 있다. 'Still with you'"),
         Narrate("등 뒤에서… 문이 열리는 소리가 났다."),
         Say(Girlfriend, "…찾았네?"),
-        Say(Girlfriend, "원래는 더 예쁜 날 주려고 했는데. 뭐, 상관없어."),
+        Say(Girlfriend, "원래는 더 좋은 날 주려고 했는데. 뭐, 상관없어."),
         Say(Girlfriend, "자기가 먼저 찾아 줬다는 건… 그런 뜻이지?"),
         Say(Player, "아, 아니 그게…"),
         Narrate("그녀가 내 손에서 반지를 가져가, 내 약지에 천천히 끼웠다."),
@@ -564,7 +566,7 @@ public static class Stage1Dialogues
         Think("…반지가, 빠지지 않는다."),
     };
 
-    public const string ProposalEndingLine = "평생, 영원히… 내 거야 ♡";
+    public const string ProposalEndingLine = "이제 아무데도 가지마";
     public const string ProposalEndingTitle = "청혼 엔딩 : 해피 엔딩…?";
     public const string ProposalEndingSubtitle = "우리는 오래오래 행복하게 살았습니다. …아마도.";
 
@@ -613,9 +615,9 @@ public static class Stage1Dialogues
     {
         Narrate("산책을 나가려다가 멈췄다."),
         Think("그녀가 언젠가 말했던 게 떠올랐다."),
-        Say(Girlfriend, "첫날부터 밖에 나가려고? 나 화낼꺼야."),
+        Say(Girlfriend, "첫날부터 밖에 나가려고? 나 화낼거야."),
         Think("....."),
-        Think("…아직 첫날이야. 오늘은 집 안부터 살펴보자."),
+        Think("…아직 첫날이니까 오늘은 집 안부터 살펴보자."),
     };
 
     // 하루 남은 시간이 1분 20초 이하일 때 현관문으로 나가려 하면 (Stage2HouseLink) — 하루 첫 번째 (사용자 대사 2026-11-03)
@@ -624,8 +626,8 @@ public static class Stage1Dialogues
     {
         Narrate("산책을 나가려다가 멈췄다."),
         Think("그녀가 언젠가 말했던 게 떠올랐다."),
-        Say(Girlfriend, "지금 나가면 나 화낼꺼야."),
-        Say(Girlfriend, "잠자는 시간인데 밖에 나갈거야?"),
+        Say(Girlfriend, "지금 나가면 나 화낼거야."),
+        Say(Girlfriend, "잠자는 시간인데 밖에 나가려고?"),
         Think("....."),
         Think("지금 나가면 자는 시간까지 돌아오지 못할 것 같다."),
     };
@@ -665,7 +667,7 @@ public static class Stage1Dialogues
     // ═══════════════════════════════════════════════════
 
     public static readonly string[] BedroomCalendarOpening = { "벽에 걸린 달력이다.", "7일에 빨간 동그라미가 쳐져 있다." };
-    public static readonly string[] BedroomCalendarFirst = { "동그라미 옆에 작게 적혀 있다. 「우리 기념일 ♡」" };
+    public static readonly string[] BedroomCalendarFirst = { "동그라미 옆에 작게 적혀 있다. '우리 기념일 ♡'" };
     public static readonly string[] BedroomCalendarRepeat = { "7일. 그녀가 정한 '우리 기념일'이다." };
 
     public static readonly string[] BedroomPhotoOpening = { "하얀 베개다.", "아래에 무언가 끼어 있는 것 같다." };

@@ -21,7 +21,16 @@ public sealed class EXODUiAssets : ScriptableObject
             if (loaded == null)
                 loaded = Resources.Load<EXODUiAssets>(ResourcePath);
 
-            return loaded != null ? loaded.font : null;
+            TMP_FontAsset original = loaded != null ? loaded.font : null;
+            // 새 게임 글꼴(DOS명조, GameFont)이 있으면 그걸 씀. 없는 글자(♡ … 등)는 원래 글꼴로 대신 그림
+            TMP_FontAsset korean = GameFont.Korean;
+            if (korean == null)
+                return original;
+            if (korean.fallbackFontAssetTable == null)
+                korean.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
+            if (original != null && !korean.fallbackFontAssetTable.Contains(original))
+                korean.fallbackFontAssetTable.Add(original);
+            return korean;
         }
     }
 }

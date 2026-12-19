@@ -513,6 +513,8 @@ namespace EXOD.Walk
             call = CallState.Done;
             reportProgress = reportSeconds;
             ReportedThisWalk = true;
+            if (!PhoneBoothProgress.Reported)
+                DangerLevel.GimmickSolved();   // 기록 점수: 전화 부스 신고 성공도 기믹 클리어 (2026-12-19 사용자 요청, 한 번만). 산책 중이라 위험도는 안 오름
             PhoneBoothProgress.Reported = true;
             if (Booth != null)
             {

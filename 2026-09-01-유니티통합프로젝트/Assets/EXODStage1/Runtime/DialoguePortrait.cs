@@ -17,6 +17,7 @@ public sealed class DialoguePortrait : MonoBehaviour
     private const string PortraitResourcePath = "EXODStage1/Girlfriend_Portrait";
     private const string BearTornResourcePath = "EXODStage1/Bear_Portrait_Torn";
     private const string BearResourcePath = "EXODStage1/Bear_Portrait";
+    private const string BearGivingResourcePath = "EXODStage1/Bear_Portrait_Giving";   // 쪽지를 들고 있는 곰 (사용자 그림, 보답 대사)
     private const string SweetResourcePath = "EXODStage1/Girlfriend_Portrait_Sweet";   // 볼 빨간 웃는 얼굴 (사용자 그림)
     private const string WalkCaughtResourcePath = "EXODStage1/Girlfriend_Portrait_WalkCaught";   // 산책 중 들켰을 때 그림 (Yandere_Caught)
 
@@ -39,6 +40,16 @@ public sealed class DialoguePortrait : MonoBehaviour
     {
         if (line != null)
             walkCaughtLines.Add(line);
+        return line;
+    }
+
+    // 곰돌이 대사 한 줄을 쪽지 든 곰 그림으로 (보답 쪽지를 줄 때, 2026-12-19)
+    private static readonly System.Collections.Generic.HashSet<DialogueLine> bearGivingLines = new System.Collections.Generic.HashSet<DialogueLine>();
+
+    public static DialogueLine WithBearGiving(DialogueLine line)
+    {
+        if (line != null)
+            bearGivingLines.Add(line);
         return line;
     }
 
@@ -70,14 +81,15 @@ public sealed class DialoguePortrait : MonoBehaviour
         walkCaughtRequested = false;
         walkCaughtActive = false;
         walkCaughtLines.Clear();
+        bearGivingLines.Clear();
         ExtraWalkCaughtVignette = false;
     }
 
     [Header("=== 배치 (Canvas 기준 크기) ===")]
     [SerializeField] private float girlfriendHeight = 780f;      // 여자친구 그림 전체 높이
-    [SerializeField] private float girlfriendHiddenBelow = 215f; // 대화창 뒤로 가려지는 높이
+    [SerializeField] private float girlfriendHiddenBelow = 375f; // 대화창 뒤로 가려지는 높이 (2026-12-19 새 대화창에 맞춰 215 → 295 → 375)
     [SerializeField] private float bearHeight = 360f;            // 곰돌이 그림 전체 높이
-    [SerializeField] private float bearHiddenBelow = -72f;       // 곰돌이는 이름표 위로 올려 다 보이게
+    [SerializeField] private float bearHiddenBelow = 0f;         // 곰돌이는 대화창 바로 위에 다 보이게 (2026-12-19: 이름이 대화창 안으로 들어가서 -72 → 0)
     [SerializeField] private float leftInset = 40f;              // 대화창 왼쪽 끝에서 안쪽으로 들어간 거리
 
     [Header("=== 연출 ===")]
@@ -93,6 +105,7 @@ public sealed class DialoguePortrait : MonoBehaviour
     private Sprite girlfriendSprite;
     private Sprite bearTornSprite;
     private Sprite bearSprite;
+    private Sprite bearGivingSprite;
     private Sprite sweetSprite;
     private Sprite walkCaughtSprite;
     private bool showingWalkCaught;
@@ -136,13 +149,14 @@ public sealed class DialoguePortrait : MonoBehaviour
         girlfriendSprite = LoadPortrait();
         bearTornSprite = LoadSprite(BearTornResourcePath);
         bearSprite = LoadSprite(BearResourcePath);
+        bearGivingSprite = LoadSprite(BearGivingResourcePath);
         sweetSprite = LoadSprite(SweetResourcePath);
         walkCaughtSprite = LoadSprite(WalkCaughtResourcePath);
 
         CreatePortrait(dm.DialoguePanelRect.parent);
 
         dm.LineShown += OnLineShown;
-        dm.onDialogueEnd.AddListener(Hide);
+        dm.onDialogueEnd.AddListener(HideNow);
         dm.onDialogueEnd.AddListener(ClearSweetAfterDialogue);
     }
 
@@ -168,7 +182,7 @@ public sealed class DialoguePortrait : MonoBehaviour
             return;
 
         dm.LineShown -= OnLineShown;
-        dm.onDialogueEnd.RemoveListener(Hide);
+        dm.onDialogueEnd.RemoveListener(HideNow);
         dm.onDialogueEnd.RemoveListener(ClearSweetAfterDialogue);
     }
 
@@ -191,6 +205,7 @@ public sealed class DialoguePortrait : MonoBehaviour
         if (walkCaughtRequested)
             walkCaughtActive = true;
         bool lineWalkCaught = walkCaughtLines.Remove(line);
+        bool lineBearGiving = bearGivingLines.Remove(line);
         bool wasWalkCaught = showingWalkCaught;
         showingWalkCaught = false;
 
@@ -212,7 +227,7 @@ public sealed class DialoguePortrait : MonoBehaviour
         else if (speaker == Stage1Dialogues.BearUnknown)
             Show(bearTornSprite, Color.white, bearHeight, bearHiddenBelow);
         else if (speaker == Stage1Dialogues.Bear)
-            Show(bearSprite, Color.white, bearHeight, bearHiddenBelow);
+            Show(lineBearGiving && bearGivingSprite != null ? bearGivingSprite : bearSprite, Color.white, bearHeight, bearHiddenBelow);
         else
             Hide();
     }
@@ -316,6 +331,22 @@ public sealed class DialoguePortrait : MonoBehaviour
 
         isShown = false;
         StartFade(0f);
+    }
+
+    // 대화가 끝나 대화창이 사라질 때는 바로 숨김. 천천히 사라지면 대화창에 가려져 있던 아랫몸이 잠깐 드러남 (2026-12-19)
+    private void HideNow()
+    {
+        FinishCrossfade();
+        isShown = false;
+        if (fadeCoroutine != null)
+        {
+            StopCoroutine(fadeCoroutine);
+            fadeCoroutine = null;
+        }
+        if (group != null)
+            group.alpha = 0f;
+        if (portrait != null)
+            portrait.gameObject.SetActive(false);
     }
 
     private void StartFade(float target)

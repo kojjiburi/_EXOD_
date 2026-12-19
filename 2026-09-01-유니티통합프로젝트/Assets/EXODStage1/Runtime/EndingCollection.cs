@@ -61,6 +61,7 @@ public static class EndingCollection
             Subtitle = Stage1Dialogues.ProposalEndingSubtitle,
             LastLine = Stage1Dialogues.ProposalEndingLine,
             Accent = new Color(1f, 0.62f, 0.80f, 1f),
+            CardImage = "Ending_Proposal",   // 사용자 그림 2026-12-19
         },
         new Entry
         {
