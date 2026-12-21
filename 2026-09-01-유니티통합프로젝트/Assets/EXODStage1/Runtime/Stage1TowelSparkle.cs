@@ -46,6 +46,13 @@ public sealed class Stage1TowelSparkle : MonoBehaviour
         if (flashlightFound)
             return;
 
+        // [하드] 화장실 반짝임 없음 (사용자 요청 2026-12-20)
+        if (!GameDifficulty.IsEasy)
+        {
+            ClearStars();
+            return;
+        }
+
         if (HasFlashlight())
         {
             flashlightFound = true;

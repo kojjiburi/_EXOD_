@@ -225,7 +225,7 @@ public sealed class DangerLevel : MonoBehaviour
     private float spikeCooldownUntil;
     private bool spikeLineShown;     // 처음 한 번만 대사
     private bool spikeLinePending;
-    private static readonly string[] SpikeFirstLines = { "으스스한 기분이든다.", "여자친구가 올만한 행동을 너무 많이했나?" };
+    private static readonly string[] SpikeFirstLines = { "으스스한 기분이 든다.", "여자친구가 올 만한 행동을 너무 많이 했나?" };
     private float ambientScareTimer;
 
     // ─── 추가 효과음·물건 떨어트림 (사용자 요청 2026-11-05) ───

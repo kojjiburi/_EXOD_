@@ -142,6 +142,16 @@ public sealed class Stage1MirrorBoothKey : MonoBehaviour
         return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
+    // [하드] 화장실 반짝임 없음 (사용자 요청 2026-12-20). 난이도는 게임 시작 때 정해지므로 매 프레임 확인
+    private void LateUpdate()
+    {
+        if (mirrorSparkles == null || keyGiven)
+            return;
+        bool show = GameDifficulty.IsEasy;
+        if (mirrorSparkles.activeSelf != show)
+            mirrorSparkles.SetActive(show);
+    }
+
     private void OnDestroy()
     {
         Unsubscribe();

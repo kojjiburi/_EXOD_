@@ -152,9 +152,9 @@ namespace EXOD.Walk.EditorTools
             SetIfEmpty(booth, "interior", boothTf.GetComponentInChildren<PhoneBoothInterior>(true));
 
             // 3) 아이템 숨긴 곳
-            AddPickup(interactables, "벤치", tape, "(벤치 아래에 무언가 붙어 있다… 절연 테이프다.)", report);
-            AddPickup(interactables, "맨홀 1", button1, "(맨홀 뚜껑 틈에 작은 버튼이 끼어 있다. 숫자 [1]이 적혀 있다.)", report);
-            AddPickup(interactables, "물웅덩이", button2, "(물웅덩이 속에서 무언가 반짝인다. 숫자 [2]가 적힌 버튼이다.)", report);
+            AddPickup(interactables, "벤치", tape, "벤치 아래에 무언가 붙어 있다… 절연 테이프다.", report);
+            AddPickup(interactables, "맨홀 1", button1, "맨홀 뚜껑 틈에 작은 버튼이 끼어 있다. 숫자 [1]이 적혀 있다.", report);
+            AddPickup(interactables, "물웅덩이", button2, "물웅덩이 속에서 무언가 반짝인다. 숫자 [2]가 적힌 버튼이다.", report);
 
             // 4) 가로등 번호판
             AddLamp(interactables, "가로등 1", 1, "[관할] 해월시 서림동", booth, report);
@@ -316,7 +316,7 @@ namespace EXOD.Walk.EditorTools
                 so.FindProperty("lampIndex").intValue = index;
                 var lines = so.FindProperty("plateLines");
                 lines.arraySize = 2;
-                SetLine(lines.GetArrayElementAtIndex(0), "", "(가로등 기둥에 관리 번호판이 붙어 있다.)");
+                SetLine(lines.GetArrayElementAtIndex(0), "", "가로등 기둥에 관리 번호판이 붙어 있다.");
                 SetLine(lines.GetArrayElementAtIndex(1), "", plate);
             }
             so.ApplyModifiedPropertiesWithoutUndo();

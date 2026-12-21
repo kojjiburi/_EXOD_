@@ -52,27 +52,27 @@ namespace EXOD.Walk
         [Header("대사 - 부스 문")]
         [SerializeField] WalkLine[] lockedLines =
         {
-            new WalkLine("", "(빨간 전화 부스다. 문이 잠겨 있다.)")
+            new WalkLine("", "빨간 전화 부스다. 문이 잠겨 있다.")
         };
         [Tooltip("열쇠를 가지고 있지만 퀵슬롯에서 고르지 않았을 때")]
         [SerializeField] WalkLine[] lockedHasKeyLines =
         {
-            new WalkLine("", "(문이 잠겨 있다. 퀵슬롯의 열쇠를 부스에 끌어다 놓아 보자.)")
+            new WalkLine("", "문이 잠겨 있다. 퀵슬롯의 열쇠를 부스에 끌어다 놓아 보자.")
         };
         [SerializeField] WalkLine[] unlockLines =
         {
-            new WalkLine("", "(열쇠를 꽂고 돌리자 철컥, 부스 문이 열렸다.)")
+            new WalkLine("", "열쇠를 꽂고 돌리자 철컥, 부스 문이 열렸다.")
         };
 
         [Header("대사 - 가로등 / 주소지")]
         [SerializeField] WalkLine[] addressObtainedLines =
         {
-            new WalkLine("", "(가로등 번호판을 모두 확인했다. 지금 있는 곳의 주소를 알아냈다.)"),
+            new WalkLine("", "가로등 번호판을 모두 확인했다. 지금 있는 곳의 주소를 알아냈다."),
             new WalkLine("", "[주소지]를 얻었다.")
         };
         [SerializeField] WalkLine[] addressSlotsFullLines =
         {
-            new WalkLine("", "(주소는 알아냈지만 아이템 칸이 꽉 차서 적어 둘 수가 없다.)")
+            new WalkLine("", "주소는 알아냈지만 아이템 칸이 꽉 차서 적어 둘 수가 없다.")
         };
 
         [Header("대사 - 산책 끝")]
@@ -85,23 +85,23 @@ namespace EXOD.Walk
         [Tooltip("통화 중에 산책이 끝났을 때 (맨 앞에 붙는다)")]
         [SerializeField] WalkLine[] callDroppedLines =
         {
-            new WalkLine("", "(뚝— 말을 다 하기도 전에 전화가 끊겼다. 내일 다시 걸어야 한다.)")
+            new WalkLine("", "뚝— 말을 다 하기도 전에 전화가 끊겼다. 내일 다시 걸어야 한다.")
         };
         [Tooltip("통화 중에 들켰을 때 (그녀의 첫 대사 다음에 붙는다)")]
         [SerializeField] WalkLine[] caughtOnCallLines =
         {
-            new WalkLine("", "(그녀가 말없이 수화기를 빼앗더니, 선을 다시 뜯어 버렸다.)")
+            new WalkLine("", "그녀가 말없이 수화기를 빼앗더니, 선을 다시 뜯어 버렸다.")
         };
 
         [Header("엔딩 (신고 성공 뒤 하루가 끝나면)")]
         [SerializeField] WalkLine[] endingLines =
         {
-            new WalkLine("", "(딩동— 초인종이 울렸다.)"),
+            new WalkLine("", "딩동— 초인종이 울렸다."),
             new WalkLine(Her, "…이 시간에 누구지?"),
             new WalkLine("경찰", "경찰입니다! 신고 받고 출동했습니다. 문 열어 주세요!"),
             new WalkLine(Her, "경찰…? 왜 경찰이…"),
             new WalkLine(Her, "…너야? 네가 부른 거야?"),
-            new WalkLine("", "(문이 열리고 경찰이 들어왔다. 드디어 이 집을 나갈 수 있다.)")
+            new WalkLine("", "문이 열리고 경찰이 들어왔다. 드디어 이 집을 나갈 수 있다.")
         };
         [SerializeField] string endingTitle = "탈출 엔딩";
         [SerializeField] string endingSubtitle = "경찰에 신고해 집을 빠져나왔다.";

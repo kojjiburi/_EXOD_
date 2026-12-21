@@ -248,6 +248,8 @@ public class SliderManager : MonoBehaviour
 
     // [위험도] 여자친구에게 들켜 다시 갇혔다가 열쇠로 다시 열 때는 곰인형 첫 만남 장면을 다시 보여 주지 않습니다.
     private bool bedroomDoorOpenedOnce;
+    /// <summary>침실 방문을 한 번이라도 열고 나갔는지 (곰돌이: 그 전엔 그냥 인형, 사용자 요청 2026-12-20)</summary>
+    public bool BedroomOpenedOnce => bedroomDoorOpenedOnce;
 
     /// <summary>
     /// [위험도] 여자친구에게 들켜 침실로 끌려옴: 침실로 옮기고 방문을 다시 잠급니다.

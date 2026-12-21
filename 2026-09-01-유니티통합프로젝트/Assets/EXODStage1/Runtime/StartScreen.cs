@@ -116,7 +116,11 @@ public sealed class StartScreen : MonoBehaviour
 
         GameDifficulty.IsEasy = easy;
         difficultyPanel.SetActive(false);
-        OpenRecordInput();
+        // 닉네임·학번이름 기록은 부스 운영 모드에서만 받음 (사용자 요청 2026-12-19)
+        if (BoothMode.IsOn)
+            OpenRecordInput();
+        else
+            StartCoroutine(EndingsThenStart());
     }
 
     // 닉네임·학번이름까지 적으면 진짜 시작 (보이지 않는 기록 타이머도 여기서 시작)

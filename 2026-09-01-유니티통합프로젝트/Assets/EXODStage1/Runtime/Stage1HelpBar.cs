@@ -296,7 +296,7 @@ public sealed class Stage1HelpBar : MonoBehaviour
     // 부스 운영 모드: 행동 요령 제목 옆 제한시간 (흰 테두리·군청색·밑줄·기울임, 이지 5분 / 하드 10분)
     private void UpdateBoothTimer(bool fold)
     {
-        bool show = BoothMode.TimerVisible;
+        bool show = BoothMode.TimerVisible && !HudToggle.IsStatusHidden;   // UI 숨김(Tab) 때도 숨김 (사용자 요청 2026-12-19)
         if (boothTimerText == null)
         {
             if (!show)

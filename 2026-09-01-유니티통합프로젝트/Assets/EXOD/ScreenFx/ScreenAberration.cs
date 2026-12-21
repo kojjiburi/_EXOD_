@@ -34,7 +34,7 @@ public sealed class ScreenAberration : MonoBehaviour
     private const float FadeInSeconds = 0.08f;
     private const float FadeOutSeconds = 0.35f;
     private const float CutsceneFadeSeconds = 1.2f;   // 컷신 이미지가 천천히 나타나는 시간 (다 나타난 뒤 대사 시작)
-    private const float WaitDialogueOpenSeconds = 5f;
+    private const float WaitDialogueOpenSeconds = 12f;   // (2026-12-21) 5초 → 12초: 산책에서 들킨 뒤 대사가 5초 넘어서 열려 효과가 먼저 꺼지던 문제
     private const float SafetySeconds = 40f;
 
     private static ScreenAberration instance;

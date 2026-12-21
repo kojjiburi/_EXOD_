@@ -52,8 +52,28 @@ public sealed class HudSkin : MonoBehaviour
         empty = Resources.Load<Sprite>(EmptyPath);
     }
 
+    // UI 숨김(Tab) 때 오른쪽 위 장소 이름 + 그 아래 일차 남은 시간·산책 남은 시간도 같이 숨김 (사용자 요청 2026-12-19)
+    private CanvasGroup roomGroup;
+
+    private void HideRoomLabelWithHud()
+    {
+        if (roomGroup == null)
+        {
+            TextMeshProUGUI room = SliderManager.Instance != null ? SliderManager.Instance.roomNameText : null;
+            if (room == null)
+                return;
+            roomGroup = room.GetComponent<CanvasGroup>();
+            if (roomGroup == null)
+                roomGroup = room.gameObject.AddComponent<CanvasGroup>();
+        }
+        float alpha = HudToggle.IsStatusHidden ? 0f : 1f;
+        if (roomGroup.alpha != alpha)
+            roomGroup.alpha = alpha;
+    }
+
     private void LateUpdate()
     {
+        HideRoomLabelWithHud();
         if (hearts == null)
         {
             hearts = FindFirstObjectByType<HeartManager>(FindObjectsInactive.Include);

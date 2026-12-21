@@ -20,12 +20,12 @@ public static class Stage1Dialogues
     // 암전 → 이 대사(검은 화면 위) → 마지막 한마디(대화창 위) → 엔딩 화면 (PlayerFaintController.NursingRoutine)
     public static List<DialogueLine> NursingCutscene() => new List<DialogueLine>
     {
-        Narrate("(눈을 뜨니, 이마 위에 차가운 수건이 얹혀 있다.)"),
+        Narrate("눈을 뜨니, 이마 위에 차가운 수건이 얹혀 있다."),
         Say(Girlfriend, "깼어? 사흘이나 열이 안 내렸어."),
         DialoguePortrait.WithWalkCaught(Say(Girlfriend, "자기가 자꾸 집 안을 돌아다니니까 아픈 거야.")),   // 칼 든 검은 그림 (2026-11-04)
         Say(Girlfriend, "이제 침대에서 안 나가도 돼. 내가 다 해 줄게 ♡"),
-        Narrate("(몸을 일으키려 했지만, 팔다리에 힘이 들어가지 않는다.)"),
-        Narrate("(…발목에 무언가 묶여 있다.)"),
+        Narrate("몸을 일으키려 했지만, 팔다리에 힘이 들어가지 않는다."),
+        Narrate("…발목에 무언가 묶여 있다."),
         Say(Girlfriend, "아, 그거? 자기가 또 아플까 봐."),
     };
 
@@ -577,18 +577,18 @@ public static class Stage1Dialogues
 
     public static List<DialogueLine> EscapeCutscene() => new List<DialogueLine>
     {
-        Narrate(GameDifficulty.IsEasy ? "(딩동— 초인종이 울렸다.)" : "(딩동— 아침 일찍 초인종이 울렸다.)"),
+        Narrate(GameDifficulty.IsEasy ? "딩동— 초인종이 울렸다." : "딩동— 아침 일찍 초인종이 울렸다."),
         Say(Girlfriend, "…이 시간에 누구지?"),
         Say("경찰", "경찰입니다! 신고 받고 출동했습니다. 문 열어 주세요!"),
         Say(Girlfriend, "경찰…?"),
         Say(Girlfriend, "……"),
         Say(Girlfriend, "…자기야. 너야? 네가 부른 거야?"),
         Say(Player, "……"),
-        Narrate("(대답 대신 고개를 숙였다.)"),
+        Narrate("대답 대신 고개를 숙였다."),
         Say(Girlfriend, "…그렇구나."),
         Say(Girlfriend, "괜찮아. 화 안 났어. 진짜야."),
-        Narrate("(끼익— 문이 열리고, 경찰이 그녀의 손목에 수갑을 채웠다.)"),
-        Narrate("(끌려 나가던 그녀가 문 앞에서 멈춰 돌아봤다.)"),
+        Narrate("끼익— 문이 열리고, 경찰이 그녀의 손목에 수갑을 채웠다."),
+        Narrate("끌려 나가던 그녀가 문 앞에서 멈춰 돌아봤다."),
     };
 
     // 기믹 창을 열어 둔 채 10초 동안 아무것도 안 했을 때 (Stage1AntiIdle, 창을 닫고 실패 처리)

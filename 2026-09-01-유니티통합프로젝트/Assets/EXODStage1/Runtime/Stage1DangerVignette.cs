@@ -27,6 +27,8 @@ public sealed class Stage1DangerVignette : MonoBehaviour
     private EXOD.Walk.WalkYandere walkYandere;
     private GameObject rootObject;
     private float phase;
+    private Sprite houseSprite;
+    private Sprite walkSprite;   // 산책: 가장자리만 좁고 진하게 (사용자 요청 2026-12-20)
 
     private void OnDestroy()
     {
@@ -67,6 +69,8 @@ public sealed class Stage1DangerVignette : MonoBehaviour
         }
         if (vignette != null && vignette.color != HouseColor)
             vignette.color = HouseColor;
+        if (vignette != null && vignette.sprite != houseSprite)
+            vignette.sprite = houseSprite;
 
         DangerLevel.DangerColor color = DangerLevel.IconColor;
         bool off = DayController.IsTransitioning || DangerLevel.IsAppearing
@@ -100,6 +104,8 @@ public sealed class Stage1DangerVignette : MonoBehaviour
                         && (PlayerFaintController.Instance == null || !PlayerFaintController.Instance.IsBusy);
         if (vignette != null && vignette.color != WalkColor)
             vignette.color = WalkColor;
+        if (vignette != null && vignette.sprite != walkSprite)
+            vignette.sprite = walkSprite;
         if (!watching)
         {
             group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime * 4f);
@@ -108,7 +114,7 @@ public sealed class Stage1DangerVignette : MonoBehaviour
         }
         phase += Time.unscaledDeltaTime / 0.35f;
         float wave = 0.5f - 0.5f * Mathf.Cos(phase * Mathf.PI * 2f);
-        group.alpha = Mathf.Lerp(0.2f, 0.75f, wave);
+        group.alpha = Mathf.Lerp(0.45f, 1f, wave);   // (2026-12-20) 더 불투명하게: 0.2~0.75 → 0.45~1
     }
 
     private void Build()
@@ -135,13 +141,15 @@ public sealed class Stage1DangerVignette : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         Image img = image.GetComponent<Image>();
-        img.sprite = CreateVignette();
+        houseSprite = CreateVignette(0.55f, 1.15f, 0.95f);
+        walkSprite = CreateVignette(0.85f, 1.12f, 1f);   // 산책: 안쪽 경계를 바깥으로 → 가장자리 범위 축소
+        img.sprite = houseSprite;
         img.raycastTarget = false;
         vignette = img;
     }
 
     // 가운데는 투명, 가장자리로 갈수록 검게 (전화 부스 경고와 같은 모양)
-    private static Sprite CreateVignette()
+    private static Sprite CreateVignette(float inner, float outer, float maxAlpha)
     {
         const int w = 256, h = 144;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -154,7 +162,7 @@ public sealed class Stage1DangerVignette : MonoBehaviour
                 float dx = (x / (w - 1f) - 0.5f) * 2f;
                 float dy = (y / (h - 1f) - 0.5f) * 2f;
                 float d = Mathf.Sqrt(dx * dx * 0.85f + dy * dy * 0.85f);
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.15f, d)) * 0.95f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, d)) * maxAlpha;
                 px[y * w + x] = new Color(1f, 1f, 1f, a);   // 흰색 + Image 색으로 검정/빨강
             }
         }

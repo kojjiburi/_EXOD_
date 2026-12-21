@@ -262,7 +262,7 @@ public class DialogueManager : MonoBehaviour
         string speaker = raw != null ? raw.Trim() : string.Empty;
         if (speaker == "얀데레" || speaker == "여주")
             return "여자친구";
-        if (speaker == "주인공")
+        if (speaker == "주인공" && BoothMode.IsOn)   // 닉네임은 부스 운영 모드에서만 받음 (2026-12-19)
         {
             string nickname = GameRecord.Nickname;
             if (!string.IsNullOrEmpty(nickname))

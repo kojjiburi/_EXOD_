@@ -190,6 +190,11 @@ public static class GameRecord
         int days = Days;
         int score = Score(ending);
         LastScore = score;
+        if (!BoothMode.IsOn)
+        {
+            submitted = true;   // 부스 운영 모드가 아니면 닉네임을 안 받으므로 순위표에 안 보냄 (2026-12-19)
+            return;
+        }
         string summary = $"{nickname} / {GameDifficulty.Label} / {EndingName(ending)} / {days}일 / {score}점 "
             + $"(시간 {ElapsedSeconds}초, 하트 -{heartsLost}, 방문 {roomVisits}, 기믹 {gimmicksSolved}개 +{gimmickPoints}, 갈림길 {(fateSeen ? "봄" : "안 봄")})";
         submitted = true;

@@ -159,6 +159,13 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
 
     public void ReturnLimbs()
     {
+        // 방을 나가기 전(곰인형이 말을 걸기 전)에는 그냥 인형 (사용자 요청 2026-12-20)
+        if (SliderManager.Instance != null && !SliderManager.Instance.BedroomOpenedOnce)
+        {
+            DialogueManager.Instance?.StartDialogue(Stage1Dialogues.Thought("그냥 귀여운 곰돌이 인형이다."));
+            return;
+        }
+
         if (completed)
         {
             // 아침 컷신 때 퀵슬롯이 꽉 차서 못 받았으면 여기서 받기
@@ -581,7 +588,8 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
         if (bearHitbox != null)
             bearHitbox.SetActive(showBear);
         if (bearSparkles != null)
-            bearSparkles.SetActive(showBear && !completed);   // (2026-12-19) 처음부터 반짝임, 팔다리를 다 돌려주면 꺼짐
+            bearSparkles.SetActive(showBear && !completed
+                                   && SliderManager.Instance.BedroomOpenedOnce);   // (2026-12-20) 방 나가기 전엔 반짝임 없음   // (2026-12-19) 처음부터 반짝임, 팔다리를 다 돌려주면 꺼짐
     }
 
     private static QuickSlotEntry FindEntry(QuickSlotInventory inventory, string itemId)
