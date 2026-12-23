@@ -1165,6 +1165,9 @@ public sealed class DangerLevel : MonoBehaviour
     {
         if (tutorialShown || !leftBedroomOnce || DayCycleController.IsTimePaused())
             return;
+        // 엔딩(탈출 엔딩 영상 등) 중에는 첫 등장 안내가 끼어들지 않음 (2026-12-24)
+        if (EndingState.IsEnding)
+            return;
 
         // 침실 밖에 처음 나간 뒤 게임 시간으로 20초
         timeSinceLeftBedroom += Time.deltaTime;
