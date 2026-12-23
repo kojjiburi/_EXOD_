@@ -436,6 +436,7 @@ public sealed class StartScreen : MonoBehaviour
         if (previewTexture != null)
         {
             Image dim = CreateImage("시작 엔딩 미리보기", canvasRoot, new Color(0f, 0f, 0f, 0.88f));
+            Stretch(dim.rectTransform);
             dim.raycastTarget = true;
             panelObj = dim.gameObject;
             GameObject pic = new GameObject("그림", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
