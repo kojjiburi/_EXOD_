@@ -101,7 +101,7 @@ namespace EXOD.Walk
         [SerializeField] WalkLine[] button1UsedLines = { new WalkLine("", "빈 자리에 [1] 버튼을 꾹 끼웠다.") };
         [SerializeField] WalkLine[] button2UsedLines = { new WalkLine("", "빈 자리에 [2] 버튼을 꾹 끼웠다.") };
         // [하드] 젖은 버튼 [2]를 끼우려 할 때 (수건으로 닦아야 함, DialButtonWetness — 사용자 요청 2026-11-03)
-        static readonly WalkLine[] wetButton2Lines = { new WalkLine("주인공", "이거.. 감전될 거 같은데?") };
+        static readonly WalkLine[] wetButton2Lines = { new WalkLine("주인공", "이거… 감전될 것 같은데?") };
         [SerializeField] WalkLine[] repairedLines = { new WalkLine("", "뚜—… 수화기에서 신호음이 들린다. 이제 번호를 누를 수 있다.") };
 
         [Header("대사 - 전화")]
@@ -592,7 +592,7 @@ namespace EXOD.Walk
                     float t = Mathf.Clamp01(reportProgress / Mathf.Max(0.01f, reportSeconds));
                     int n = Mathf.Clamp(Mathf.CeilToInt(reportSpeech.Length * t), 0, reportSpeech.Length);
                     callTitle.text = "통화: 위치 말하는 중";
-                    callBody.text = "나: " + reportSpeech.Substring(0, n) + "\n\n(다 말하기 전에 산책이 끝나면 전화가 끊긴다)";
+                    callBody.text = "나: " + reportSpeech.Substring(0, n) + "\n\n다 말하기 전에 산책이 끝나면 전화가 끊긴다.";
                     progressFill.anchorMax = new Vector2(t, 1f);
                     break;
                 case CallState.Done:
