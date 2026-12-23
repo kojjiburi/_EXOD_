@@ -144,7 +144,8 @@ internal sealed class BedroomClueSparkle : MonoBehaviour
             (InspectionManager.Instance != null && InspectionManager.Instance.IsOpen) ||
             (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueOpen);
         bool examined = InspectionState.IsExamined(clueId);
-        bool shouldShow = !uiBlocked && !examined;
+        // [하드] 반짝임 없음: 침실 단서·곰돌이·거울 모두 (사용자 요청 2026-12-24)
+        bool shouldShow = GameDifficulty.IsEasy && !uiBlocked && !examined;
         image.enabled = shouldShow;
         if (!shouldShow)
             return;

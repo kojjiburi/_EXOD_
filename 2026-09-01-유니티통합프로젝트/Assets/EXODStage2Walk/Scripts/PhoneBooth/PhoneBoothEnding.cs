@@ -113,7 +113,10 @@ namespace EXOD.Walk
             if (!pending || playing) return;
 
             // 산책 씬이 닫히고, 화면이 밝아지고, 대화창이 닫힌 뒤에 시작한다
-            bool ready = WalkGameManager.Current == null && !WalkDialogue.IsOpen && !WalkFade.IsDark;
+            // [통합] 침대로 일차를 넘기면 검은 화면 위 일차 끝 대사와 겹쳐 멈추므로, 일차 넘김 화면이 다 끝난 뒤에 시작 (2026-12-24)
+            bool ready = WalkGameManager.Current == null && !WalkDialogue.IsOpen && !WalkFade.IsDark
+                         && !DayController.IsTransitioning
+                         && (DialogueManager.Instance == null || !DialogueManager.Instance.IsDialogueOpen);
             if (!ready) { readyTimer = 0f; return; }
             readyTimer += Time.unscaledDeltaTime;
             if (readyTimer < 0.6f) return;
