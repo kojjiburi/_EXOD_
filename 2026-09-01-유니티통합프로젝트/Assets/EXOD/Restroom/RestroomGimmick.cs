@@ -287,6 +287,14 @@ public sealed class RestroomGimmick : MonoBehaviour
         if (roomViewTransform == null)
             return;
 
+        // 새 화장실 배경: 수건을 집어 가도 맨 위 한 장만 빠진 수건 더미는 남음 (그 자리에 손전등, 사용자 요청 2026-12-19)
+        if (towelRestView != null)
+            Destroy(towelRestView);
+        towelRestView = null;
+        Sprite towelRest = RoomBackgrounds.BathroomSprite("RRTowelRest");
+        if (towelRest != null && !shelf.Exists(e => e.Item != null && e.Item.ItemId == TowelItemId))
+            towelRestView = CreateRoomImage(roomViewTransform, "선반_남은 수건", towelRest, TowelRect, null, false);
+
         for (int i = 0; i < shelf.Count; i++)
         {
             ShelfItem entry = shelf[i];
@@ -307,6 +315,8 @@ public sealed class RestroomGimmick : MonoBehaviour
         // 대화창·슬라이더 등 다른 UI보다 위로 올라가지 않도록, 금고 등 방 물건 바로 뒤에 둡니다.
         // (방 화면 자식 안에서만 순서가 바뀌므로 다른 UI에는 영향 없음)
     }
+
+    private GameObject towelRestView;
 
     private void TakeTopShelfItem()
     {

@@ -183,7 +183,27 @@ public sealed class EndingScreen : MonoBehaviour
         CreateButton("다시 시작", new Vector2(-400f, -140f), restart);
         CreateButton("로비로", new Vector2(0f, -140f), lobby);
         CreateButton("게임 종료", new Vector2(400f, -140f), quit);
+
+        // 제작진 (사용자 요청 2026-12-19): 버튼 아래에 잘 보이게, 뒤에 검정 반투명 띠
+        creditsBack = CreateImage("제작진 배경", transform, new Color(0f, 0f, 0f, 0f));
+        creditsBack.raycastTarget = false;
+        Place(creditsBack.rectTransform, new Vector2(0f, -312f), new Vector2(1240f, 150f));
+        creditsTitle = CreateText("제작진 제목", 30f, new Color(1f, 0.70f, 0.80f, 1f));
+        Place(creditsTitle.rectTransform, new Vector2(0f, -275f), new Vector2(1600f, 44f));
+        creditsTitle.text = "제작진";
+        creditsTitle.characterSpacing = 12f;
+        credits = CreateText("제작진", 44f, Color.white);
+        Place(credits.rectTransform, new Vector2(0f, -335f), new Vector2(1700f, 64f));
+        credits.text = Credits;
+        credits.outlineWidth = 0.22f;
+        credits.outlineColor = new Color32(20, 8, 14, 255);
     }
+
+    private const string Credits = "꼬찌부리      nicezzomaru      진희원      복만이";
+    private const float CreditsBackAlpha = 0.6f;
+    private Image creditsBack;
+    private TextMeshProUGUI creditsTitle;
+    private TextMeshProUGUI credits;
 
     // ═══════════════════════════════════════════════════
     //  보여 주기
@@ -305,6 +325,9 @@ public sealed class EndingScreen : MonoBehaviour
         title.maxVisibleCharacters = ghostRed.maxVisibleCharacters = ghostCyan.maxVisibleCharacters = 0;
         SetAlpha(subtitle, 0f);
         SetAlpha(dayLine, 0f);
+        SetAlpha(creditsBack, 0f);
+        SetAlpha(creditsTitle, 0f);
+        SetAlpha(credits, 0f);
         SetAlpha(titleBand, 0f);
         SetLineWidth(0f);
         foreach (Image deco in new[] { heartLeft, heartRight, bandAidA, bandAidB })
@@ -364,6 +387,15 @@ public sealed class EndingScreen : MonoBehaviour
             StartCoroutine(RiseButton(buttons[i]));
             yield return new WaitForSecondsRealtime(0.12f);
         }
+
+        // 제작진
+        yield return new WaitForSecondsRealtime(0.3f);
+        yield return Animate(0.8f, t =>
+        {
+            SetAlpha(creditsBack, CreditsBackAlpha * t);
+            SetAlpha(creditsTitle, t);
+            SetAlpha(credits, t);
+        });
 
         nextGlitchTime = Time.unscaledTime + UnityEngine.Random.Range(1.5f, 3.5f);
     }

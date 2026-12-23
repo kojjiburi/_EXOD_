@@ -239,6 +239,8 @@ public sealed class PlayerFaintController : MonoBehaviour
         SetAlpha(blackout, 1f);
         endingScreen.Hide();
         endingCutscene.gameObject.SetActive(false);
+        if (weddingRoot != null)
+            weddingRoot.SetActive(false);
         StartCoroutine(GameOverRoutine(line));
     }
 
@@ -254,18 +256,31 @@ public sealed class PlayerFaintController : MonoBehaviour
 
         // 엔딩 컷신 그림 (사용자 그림 2026-12-18): 검은 화면에서 천천히 나타난 뒤 그 위에 마지막 대사
         Texture2D cutscene = LoadEndingCutscene(pendingStyle);
+        // 청혼 엔딩: 색 있는 그림으로 먼저 나타난 뒤 천천히 색 빠진 그림으로 (사용자 그림 2026-12-19)
+        Texture2D colorFirst = pendingStyle == EndingStyle.Proposal ? Resources.Load<Texture2D>(ProposalColorPath) : null;
+        endingCutsceneNext.gameObject.SetActive(false);
         if (cutscene != null)
         {
-            endingCutscene.texture = cutscene;
+            endingCutscene.texture = colorFirst != null ? colorFirst : cutscene;
             endingCutscene.color = new Color(1f, 1f, 1f, 0f);
             endingCutscene.gameObject.SetActive(true);
-            yield return new WaitForSecondsRealtime(0.4f);
-            for (float t = 0f; t < EndingCutsceneFade; t += Time.unscaledDeltaTime)
+            // 청혼 엔딩: 검은 화면으로 뚝 끊지 않고, 게임 화면(화장실) 위로 그림이 천천히 페이드 (사용자 요청 2026-12-19)
+            bool overGame = colorFirst != null;
+            if (overGame)
+                SetAlpha(blackout, 0f);
+            else
+                yield return new WaitForSecondsRealtime(0.4f);
+            float fade = overGame ? ProposalFadeIn : EndingCutsceneFade;
+            for (float t = 0f; t < fade; t += Time.unscaledDeltaTime)
             {
-                endingCutscene.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / EndingCutsceneFade));
+                endingCutscene.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / fade));
                 yield return null;
             }
             endingCutscene.color = Color.white;
+            if (overGame)
+                SetAlpha(blackout, 1f);   // 뒤는 다시 검게 (다음 그림들이 페이드될 때 게임 화면이 비치지 않게)
+            if (colorFirst != null)
+                StartCoroutine(CrossfadeEndingCutscene(cutscene, ProposalColorFade));
             yield return new WaitForSecondsRealtime(EndingCutsceneHold);
         }
 
@@ -318,7 +333,9 @@ public sealed class PlayerFaintController : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(gameOverLineHold);
 
-        if (cutscene != null)
+        // 청혼 엔딩: 컷신 그림을 끄지 않고 그 위로 결혼식 그림이 페이드
+        bool wedding = pendingStyle == EndingStyle.Proposal && LoadWeddingImages();
+        if (cutscene != null && !wedding)
             StartCoroutine(FadeOutEndingCutscene(0.8f));
         yield return FadeGroup(gameOverLineGroup, 1f, 0f, 0.8f);
         gameOverLineRoot.SetActive(false);
@@ -326,6 +343,8 @@ public sealed class PlayerFaintController : MonoBehaviour
             portraitRect.anchoredPosition = portraitEnd;
 
         EXODSound.StopHeartbeat(0.3f);
+        if (wedding)
+            yield return ProposalWeddingRoutine();
         endingScreen.Show(pendingTitle, pendingSubtitle, pendingStyle);
     }
 
@@ -342,9 +361,183 @@ public sealed class PlayerFaintController : MonoBehaviour
         {
             case EndingStyle.GameOver: name = "EndingCutscene_Nursing"; break;
             case EndingStyle.Submission: name = "EndingCutscene_Submission"; break;
+            case EndingStyle.Proposal: name = "EndingCutscene_Proposal"; break;   // 화장실에서 반지 끼워 주는 그림 (사용자 그림 2026-12-19)
             default: return null;
         }
         return Resources.Load<Texture2D>("EXODStage1/" + name);
+    }
+
+    // ─── 청혼 엔딩 결혼식 연출 (사용자 그림·설명 2026-12-19) ───
+    // 반지 컷신(EndingCutscene_Proposal) + 마지막 대사 → ① 결혼식 그림(Proposal_Wedding)이 천천히 페이드로 나타남
+    // → ② 성당 배경(Proposal_ChurchBg)이 페이드로 나타남 → ③ 신부 그림(Proposal_Bride)이 페이드로 나타남
+    // → 신부가 들고 있는 베일(천)에 이번 판 점수 → 클릭(또는 몇 초 뒤) → 엔딩 화면
+    private const string WeddingPath = "EXODStage1/Proposal_Wedding";
+    private const string ChurchPath = "EXODStage1/Proposal_ChurchBg";
+    private const string BridePath = "EXODStage1/Proposal_Bride";
+    private const float WeddingFade = 1.2f;
+    private const float BrideFade = 1.4f;
+    private const float WeddingHold = 1.8f;
+    private const float ChurchFade = 1.2f;
+    private const float ScoreMinShow = 1.5f;
+    private const float ScoreMaxShow = 8f;
+    // 베일 위 점수 자리 (1920x1080 그림 기준, 왼쪽 아래 원점) · 베일 결을 따라 살짝 기울임
+    private static readonly Vector2 ScoreCenter = new Vector2(520f, 590f);
+    private const float ScoreTilt = -14f;
+    private static readonly Color ScoreColor = new Color(0.45f, 0.13f, 0.27f, 1f);
+
+    private GameObject weddingRoot;
+    private CanvasGroup weddingGroup;
+    private RawImage weddingImage;
+    private RawImage churchImage;
+    private RawImage brideImage;
+    private TextMeshProUGUI scoreLabel;
+    private TextMeshProUGUI scoreValue;
+
+    private void BuildProposalWedding()
+    {
+        weddingRoot = new GameObject("청혼 결혼식", typeof(RectTransform), typeof(CanvasGroup));
+        weddingRoot.transform.SetParent(overlayRoot.transform, false);
+        Stretch(weddingRoot.GetComponent<RectTransform>());
+        weddingGroup = weddingRoot.GetComponent<CanvasGroup>();
+        weddingGroup.blocksRaycasts = false;
+
+        churchImage = CreateRaw("성당 배경", weddingRoot.transform);
+        weddingImage = CreateRaw("결혼식 그림", weddingRoot.transform);
+        brideImage = CreateRaw("신부", weddingRoot.transform);
+
+        // 베일 위 점수 (신부 그림과 같이 움직이도록 자식으로)
+        GameObject score = new GameObject("베일 점수", typeof(RectTransform));
+        score.transform.SetParent(brideImage.transform, false);
+        RectTransform sr = score.GetComponent<RectTransform>();
+        sr.anchorMin = sr.anchorMax = Vector2.zero;
+        sr.pivot = new Vector2(0.5f, 0.5f);
+        sr.sizeDelta = new Vector2(720f, 260f);
+        sr.anchoredPosition = ScoreCenter;
+        sr.localRotation = Quaternion.Euler(0f, 0f, ScoreTilt);
+
+        scoreLabel = CreateText("점수 제목", score.transform, "SCORE", 46f, ScoreColor);
+        RectTransform lr = scoreLabel.rectTransform;
+        lr.anchorMin = new Vector2(0f, 0.62f);
+        lr.anchorMax = Vector2.one;
+        lr.offsetMin = lr.offsetMax = Vector2.zero;
+        scoreValue = CreateText("점수", score.transform, "0", 110f, ScoreColor);
+        RectTransform vr = scoreValue.rectTransform;
+        vr.anchorMin = Vector2.zero;
+        vr.anchorMax = new Vector2(1f, 0.66f);
+        vr.offsetMin = vr.offsetMax = Vector2.zero;
+        foreach (TextMeshProUGUI t in new[] { scoreLabel, scoreValue })
+        {
+            t.alignment = TextAlignmentOptions.Center;
+            t.raycastTarget = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        weddingRoot.SetActive(false);
+    }
+
+    private static RawImage CreateRaw(string name, Transform parent)
+    {
+        RawImage raw = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+        raw.transform.SetParent(parent, false);
+        Stretch(raw.rectTransform);
+        raw.raycastTarget = false;
+        return raw;
+    }
+
+    private bool LoadWeddingImages()
+    {
+        if (weddingRoot == null)
+            return false;
+        Texture2D w = Resources.Load<Texture2D>(WeddingPath);
+        Texture2D c = Resources.Load<Texture2D>(ChurchPath);
+        Texture2D b = Resources.Load<Texture2D>(BridePath);
+        if (w == null || c == null || b == null)
+            return false;
+        weddingImage.texture = w;
+        churchImage.texture = c;
+        brideImage.texture = b;
+        return true;
+    }
+
+    private IEnumerator ProposalWeddingRoutine()
+    {
+        weddingRoot.SetActive(true);
+        weddingGroup.alpha = 1f;
+
+        churchImage.color = new Color(1f, 1f, 1f, 0f);
+        brideImage.gameObject.SetActive(false);
+        weddingImage.gameObject.SetActive(true);
+        weddingImage.rectTransform.anchoredPosition = Vector2.zero;
+
+        // ① 결혼식 그림(주인공 있는 그림): 반지 컷신 위로 천천히 페이드 (사용자 요청 2026-12-19: 날아오기 → 페이드)
+        for (float t = 0f; t < WeddingFade; t += Time.unscaledDeltaTime)
+        {
+            weddingImage.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / WeddingFade));
+            yield return null;
+        }
+        weddingImage.color = Color.white;
+        endingCutscene.gameObject.SetActive(false);
+        yield return new WaitForSecondsRealtime(WeddingHold);
+
+        // ② 성당 배경 페이드
+        for (float t = 0f; t < ChurchFade; t += Time.unscaledDeltaTime)
+        {
+            churchImage.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / ChurchFade));
+            yield return null;
+        }
+        churchImage.color = Color.white;
+        weddingImage.gameObject.SetActive(false);
+        yield return new WaitForSecondsRealtime(0.3f);
+
+        // ③ 신부 + 베일 점수: 성당 배경 위로 페이드 (사용자 요청 2026-12-19: 날아오기 → 페이드)
+        scoreValue.text = GameRecord.LastScore.ToString("N0");
+        CanvasGroup bride = brideImage.GetComponent<CanvasGroup>();
+        if (bride == null)
+            bride = brideImage.gameObject.AddComponent<CanvasGroup>();   // 베일 점수 글자까지 같이 페이드
+        brideImage.rectTransform.anchoredPosition = Vector2.zero;
+        bride.alpha = 0f;
+        brideImage.gameObject.SetActive(true);
+        for (float t = 0f; t < BrideFade; t += Time.unscaledDeltaTime)
+        {
+            bride.alpha = Mathf.SmoothStep(0f, 1f, t / BrideFade);
+            yield return null;
+        }
+        bride.alpha = 1f;
+
+        // 점수 보여 주기: 조금 기다린 뒤 클릭·키를 누르면(또는 시간이 지나면) 엔딩 화면
+        float shown = 0f;
+        while (shown < ScoreMaxShow)
+        {
+            shown += Time.unscaledDeltaTime;
+            if (shown >= ScoreMinShow && (Input.GetMouseButtonDown(0) || Input.anyKeyDown))
+                break;
+            yield return null;
+        }
+
+        for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime)
+        {
+            weddingGroup.alpha = 1f - t / 0.8f;
+            yield return null;
+        }
+        weddingRoot.SetActive(false);
+    }
+
+    private const string ProposalColorPath = "EXODStage1/EndingCutscene_Proposal_Color";
+    private const float ProposalColorFade = 3.5f;   // 색 있는 그림 → 색 빠진 그림 (천천히)
+    private const float ProposalFadeIn = 2.2f;     // 게임 화면 → 반지 그림
+    private RawImage endingCutsceneNext;
+
+    private IEnumerator CrossfadeEndingCutscene(Texture2D next, float duration)
+    {
+        endingCutsceneNext.texture = next;
+        endingCutsceneNext.color = new Color(1f, 1f, 1f, 0f);
+        endingCutsceneNext.gameObject.SetActive(true);
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            endingCutsceneNext.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, t / duration));
+            yield return null;
+        }
+        endingCutsceneNext.color = Color.white;
     }
 
     private IEnumerator FadeOutEndingCutscene(float duration)
@@ -915,6 +1108,14 @@ public sealed class PlayerFaintController : MonoBehaviour
         Stretch(endingCutscene.rectTransform);
         endingCutscene.raycastTarget = false;
         endingCutscene.gameObject.SetActive(false);
+        // 컷신 그림이 다른 그림으로 천천히 바뀔 때 위에 겹치는 그림 (청혼 엔딩 색 → 무채색)
+        endingCutsceneNext = new GameObject("엔딩 컷신 (바뀌는 그림)", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+        endingCutsceneNext.transform.SetParent(endingCutscene.transform, false);
+        Stretch(endingCutsceneNext.rectTransform);
+        endingCutsceneNext.raycastTarget = false;
+        endingCutsceneNext.gameObject.SetActive(false);
+
+        BuildProposalWedding();
 
         faintText = CreateText("기절 문구", overlayRoot.transform, Stage1Dialogues.FaintText, 44f,
             new Color(0.85f, 0.85f, 0.85f, 1f));
@@ -1026,6 +1227,18 @@ public sealed class PlayerFaintController : MonoBehaviour
         {
             gameOverNameText.color = teamName.color;
             gameOverNameText.font = teamName.font;
+        }
+
+        // 새 대화창(DialogueSkin): 이름표 바탕 없이 이름은 대화창 안 왼쪽 분홍 글씨, 대사는 그 오른쪽 위부터
+        if (DialogueSkin.Enabled)
+        {
+            gameOverNameBox.color = new Color(0f, 0f, 0f, 0f);
+            gameOverNameText.color = DialogueSkin.NameColor;
+            gameOverNameText.alignment = TextAlignmentOptions.TopLeft;
+            gameOverNameText.fontSize = DialogueSkin.FontSize;
+            gameOverLineText.alignment = TextAlignmentOptions.TopLeft;
+            gameOverLineText.fontSize = DialogueSkin.FontSize;
+            gameOverLineText.margin = new Vector4(DialogueSkin.TextLeft, DialogueSkin.TextTop, DialogueSkin.TextRight, DialogueSkin.TextBottom);
         }
     }
 

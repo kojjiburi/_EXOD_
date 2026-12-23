@@ -15,6 +15,7 @@ using UnityEngine.UI;
 public sealed class Stage1HelpBar : MonoBehaviour
 {
     private const string Title = "행동 요령";
+    public const bool ShowHelpPanel = false;   // 행동 요령 띠 보이기 (2026-12-18 끔)
     private const string BedTip = "다음 날로 넘어가려면 침실 침대를 눌러.";
 
     private static readonly string[] HouseRules =
@@ -112,7 +113,11 @@ public sealed class Stage1HelpBar : MonoBehaviour
             panel.color = Color.Lerp(PanelColor, WarningColor, pulse);
         }
 
-        group.alpha = Mathf.MoveTowards(group.alpha, hidden ? 0f : 1f, Time.unscaledDeltaTime * 6f);
+        // 행동 요령 띠는 안 보이게 함 (사용자 요청 2026-12-18 UI 정리). 산책 중 "그녀가 보고 있다!" 경고만 그때 잠깐 보임.
+        // 부스 제한시간·방 이름·버튼 위치는 이 띠 자리를 그대로 따라가서 계속 보임.
+        // (2026-12-19) 산책 중 "그녀가 보고 있다" 경고 띠도 안 띄움 → 화면 가장자리 빨간 깜빡임(Stage1DangerVignette)으로 대신
+        bool showPanel = ShowHelpPanel;
+        group.alpha = Mathf.MoveTowards(group.alpha, hidden || !showPanel ? 0f : 1f, Time.unscaledDeltaTime * 6f);
         ApplyCollapse(collapsed && !watching);   // 그녀가 보고 있다는 경고는 접혀 있어도 펼쳐서 보여 줌
     }
 
@@ -141,6 +146,40 @@ public sealed class Stage1HelpBar : MonoBehaviour
         float right = corners[2].x;
         float top = corners[0].y - 12f * scale;   // 띠 아래 12px
 
+        // 행동 요령 띠를 숨긴 뒤(2026-12-19 사용자 그림): 방 이름·시간은 오른쪽 맨 위(제한시간 아래),
+        // [대화 기록]·[종료]는 왼쪽 위 DAY 글자 오른쪽 같은 줄로
+        if (!ShowHelpPanel)
+        {
+            Canvas rootCanvas = panelRect.GetComponentInParent<Canvas>().rootCanvas;
+            RectTransform canvasRect = rootCanvas.transform as RectTransform;
+            canvasRect.GetWorldCorners(corners);
+            float s = canvasRect.lossyScale.y;
+            float screenTop = corners[1].y;
+            float screenLeft = corners[0].x;
+            right = corners[2].x - 40f * s;
+            top = screenTop - 18f * s;
+            if (boothTimerText != null && boothTimerText.gameObject.activeInHierarchy)
+            {
+                boothTimerText.rectTransform.GetWorldCorners(corners);
+                top = Mathf.Min(top, corners[0].y - 4f * s);   // 제한시간 글자 바로 아래
+            }
+            scale = s;
+            float dayRowCenter = screenTop - TopButtonsRowY * s;
+            float x = screenLeft + TopButtonsLeft * s;
+            x = PlaceRightOf(logButtonRect, x, dayRowCenter, s);
+            PlaceRightOf(quitButtonRect, x, dayRowCenter, s);
+            if (roomNameRect != null)
+            {
+                roomNameRect.GetWorldCorners(corners);
+                Vector2 rs = corners[2] - corners[0];
+                Vector3 c = roomNameRect.position;
+                Vector3 off = c - (corners[0] + corners[2]) * 0.5f;
+                roomNameRect.position = new Vector3(right - rs.x * 0.5f, top - rs.y * 0.5f, c.z) + off;
+            }
+            PlaceWalkHint(right, scale, corners);
+            return;
+        }
+
         // 방 이름 + 그 아래 남은 시간: 띠 오른쪽 아래
         float rowLeft = right;
         if (roomNameRect != null)
@@ -157,6 +196,27 @@ public sealed class Stage1HelpBar : MonoBehaviour
         rowLeft = PlaceLeftOf(quitButtonRect, rowLeft, top, scale);
         PlaceLeftOf(logButtonRect, rowLeft, top, scale);
 
+        PlaceWalkHint(right, scale, corners);
+    }
+
+    private const float TopButtonsLeft = 230f;   // DAY 글자 오른쪽 (1920x1080 기준, 왼쪽에서)
+    private const float TopButtonsRowY = 55f;    // DAY 글자 줄 가운데 (위에서)
+
+    // 왼쪽 끝을 맞추고 세로 가운데를 centerY에 맞춤. 다음 버튼이 놓일 왼쪽 끝을 돌려줌
+    private static float PlaceRightOf(RectTransform rect, float leftEdge, float centerY, float scale)
+    {
+        if (rect == null)
+            return leftEdge;
+        Vector3[] corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        Vector2 size = corners[2] - corners[0];
+        Vector3 offset = rect.position - (corners[0] + corners[2]) * 0.5f;
+        rect.position = new Vector3(leftEdge + size.x * 0.5f, centerY, rect.position.z) + offset;
+        return leftEdge + size.x + 12f * scale;
+    }
+
+    private void PlaceWalkHint(float right, float scale, Vector3[] corners)
+    {
         // 산책 중 "Esc 그만두기" 안내: 방 이름·시간(산책 시간 포함) 바로 아래 오른쪽
         if (walkHintRect == null && Stage2HouseLink.IsInStage2)
             walkHintRect = FindRect("조작");
@@ -236,7 +296,7 @@ public sealed class Stage1HelpBar : MonoBehaviour
     // 부스 운영 모드: 행동 요령 제목 옆 제한시간 (흰 테두리·군청색·밑줄·기울임, 이지 5분 / 하드 10분)
     private void UpdateBoothTimer(bool fold)
     {
-        bool show = BoothMode.TimerVisible;
+        bool show = BoothMode.TimerVisible && !HudToggle.IsStatusHidden;   // UI 숨김(Tab) 때도 숨김 (사용자 요청 2026-12-19)
         if (boothTimerText == null)
         {
             if (!show)
@@ -259,11 +319,12 @@ public sealed class Stage1HelpBar : MonoBehaviour
             topScaler.referenceResolution = new Vector2(1920f, 1080f);
             topScaler.matchWidthOrHeight = 0.5f;
 
-            boothTimerText = CreateText("제한시간", top.transform, string.Empty, 30f,
-                new Color(0.10f, 0.16f, 0.50f, 1f), TextAlignmentOptions.TopRight);
-            boothTimerText.fontStyle = FontStyles.Italic | FontStyles.Underline | FontStyles.Bold;
-            boothTimerText.outlineColor = Color.white;
-            boothTimerText.outlineWidth = 0.22f;
+            // (2026-12-19 사용자 요청) 색 바꾸고 조금 크게: 분홍 글자 + 진한 테두리
+            boothTimerText = CreateText("제한시간", top.transform, string.Empty, BoothTimerFontSize,
+                BoothTimerColor, TextAlignmentOptions.TopRight);
+            boothTimerText.fontStyle = FontStyles.Bold;
+            boothTimerText.outlineColor = new Color32(40, 12, 24, 255);
+            boothTimerText.outlineWidth = 0.28f;
             boothTimerText.raycastTarget = false;
             RectTransform r = boothTimerText.rectTransform;
             r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
@@ -281,11 +342,25 @@ public sealed class Stage1HelpBar : MonoBehaviour
     }
 
     // 맨 위 캔버스의 제한시간을 띠 안 원래 자리(제목 줄 오른쪽)에 맞춤 (띠가 투명해져도 자리는 그대로 계산됨)
+    private const float BoothTimerFontSize = 38f;
+    private static readonly Color BoothTimerColor = new Color(1f, 0.62f, 0.72f, 1f);
+
     private void PlaceBoothTimer()
     {
-        if (boothTimerText == null || boothTimerAnchor == null || !boothTimerText.gameObject.activeSelf)
+        if (boothTimerText == null || !boothTimerText.gameObject.activeSelf)
             return;
         RectTransform r = boothTimerText.rectTransform;
+        if (!ShowHelpPanel)
+        {
+            // 행동 요령 띠를 숨긴 뒤: 화면 오른쪽 맨 위에 바로 (방 이름은 이 아래로)
+            r.anchorMin = r.anchorMax = new Vector2(1f, 1f);
+            r.pivot = new Vector2(1f, 1f);
+            r.sizeDelta = new Vector2(700f, BoothTimerFontSize + 12f);
+            r.anchoredPosition = new Vector2(-40f, -12f);
+            return;
+        }
+        if (boothTimerAnchor == null)
+            return;
         Vector3[] corners = new Vector3[4];
         boothTimerAnchor.GetWorldCorners(corners);
         float parentScale = r.parent != null ? r.parent.lossyScale.x : 1f;

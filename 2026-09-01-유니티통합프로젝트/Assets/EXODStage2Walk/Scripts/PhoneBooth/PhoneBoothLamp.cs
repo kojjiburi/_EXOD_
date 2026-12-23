@@ -22,7 +22,7 @@ namespace EXOD.Walk
         [Tooltip("클릭했을 때 나오는 번호판 내용")]
         [SerializeField] WalkLine[] plateLines =
         {
-            new WalkLine("", "(가로등 기둥에 관리 번호판이 붙어 있다.)")
+            new WalkLine("", "가로등 기둥에 관리 번호판이 붙어 있다.")
         };
         [Tooltip("이미 본 번호판을 다시 클릭했을 때 덧붙는 대사 (비워도 됨)")]
         [SerializeField] WalkLine[] alreadyCheckedLines = new WalkLine[0];

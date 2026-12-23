@@ -40,7 +40,7 @@ public static class RoomBackgrounds
 
     // ─── 화장실 (RestroomGimmick, Stage1MirrorBoothKey) ───
     public static readonly RectInt BathTowelRect = new RectInt(1410, 211, 240, 122);       // 오른쪽 선반 위 쌓인 수건 (예전 그림에서 분리한 수건)
-    public static readonly RectInt BathFlashlightRect = new RectInt(1470, 273, 120, 60);   // 수건 밑 손전등
+    public static readonly RectInt BathFlashlightRect = new RectInt(1426, 212, 112, 48);   // 맨 위 왼쪽 수건 자리 (수건을 집으면 그 한 장만 빠지고 여기에 손전등, 2026-12-19)
     public static readonly RectInt BathSafeRect = new RectInt(1672, 680, 178, 225);        // 오른쪽 아래 다이얼 수납장 문 = 금고
     public static readonly RectInt BathRingBoxRect = new RectInt(1719, 752, 84, 63);
     public static readonly RectInt BathRingRect = new RectInt(1737, 752, 48, 48);

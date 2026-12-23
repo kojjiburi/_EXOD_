@@ -75,9 +75,7 @@ public sealed class DialogueLog : MonoBehaviour
         if (line == null || string.IsNullOrEmpty(line.text))
             return;
 
-        string speaker = line.speakerName != null ? line.speakerName.Trim() : string.Empty;
-        if (speaker == "얀데레" || speaker == "여주")
-            speaker = Stage1Dialogues.Girlfriend;
+        string speaker = DialogueManager.DisplaySpeaker(line.speakerName);   // 주인공 → 닉네임
 
         entries.Add(new Entry { Speaker = speaker, Text = line.text });
         if (entries.Count > MaxEntries)

@@ -83,32 +83,32 @@ namespace EXOD.Walk
         [Header("대사 - 들어갈 때")]
         [SerializeField] WalkLine[] firstEnterLines =
         {
-            new WalkLine("", "(부스 안은 온통 빨갛다. 유리창 너머로 그녀의 뒷모습이 보인다.)"),
-            new WalkLine("", "(전화기는 수화기 선이 잘려 있고, 다이얼 버튼 [1]과 [2]가 빠져 있다.)"),
-            new WalkLine("", "(여기서도 그녀가 뒤돌아봤을 때 움직이면 들킨다.)")
+            new WalkLine("", "부스 안은 온통 빨갛다. 유리창 너머로 그녀의 뒷모습이 보인다."),
+            new WalkLine("", "전화기는 수화기 선이 잘려 있고, 다이얼 버튼 [1]과 [2]가 빠져 있다."),
+            new WalkLine("", "여기서도 그녀가 뒤돌아봤을 때 움직이면 들킨다.")
         };
         [SerializeField] WalkLine[] enterAfterReportLines =
         {
-            new WalkLine("", "(신고는 끝났다. 이제 경찰이 오기를 기다리면 된다.)")
+            new WalkLine("", "신고는 끝났다. 이제 경찰이 오기를 기다리면 된다.")
         };
 
         [Header("대사 - 수리")]
-        [SerializeField] WalkLine[] cordCutLines = { new WalkLine("", "(수화기 선이 잘려 있다. 무언가로 이어 붙여야 한다.)") };
-        [SerializeField] WalkLine[] cordFixedLines = { new WalkLine("", "(테이프로 감아 둔 선이다. 단단히 붙어 있다.)") };
-        [SerializeField] WalkLine[] tapeUsedLines = { new WalkLine("", "(절연 테이프로 잘린 선을 꽁꽁 감아 이었다.)") };
-        [SerializeField] WalkLine[] missingButton1Lines = { new WalkLine("", "(버튼 하나가 빠져 있다. [1] 자리다.)") };
-        [SerializeField] WalkLine[] missingButton2Lines = { new WalkLine("", "(버튼 하나가 빠져 있다. [2] 자리다.)") };
-        [SerializeField] WalkLine[] button1UsedLines = { new WalkLine("", "(빈 자리에 [1] 버튼을 꾹 끼웠다.)") };
-        [SerializeField] WalkLine[] button2UsedLines = { new WalkLine("", "(빈 자리에 [2] 버튼을 꾹 끼웠다.)") };
+        [SerializeField] WalkLine[] cordCutLines = { new WalkLine("", "수화기 선이 잘려 있다. 무언가로 이어 붙여야 한다.") };
+        [SerializeField] WalkLine[] cordFixedLines = { new WalkLine("", "테이프로 감아 둔 선이다. 단단히 붙어 있다.") };
+        [SerializeField] WalkLine[] tapeUsedLines = { new WalkLine("", "절연 테이프로 잘린 선을 꽁꽁 감아 이었다.") };
+        [SerializeField] WalkLine[] missingButton1Lines = { new WalkLine("", "버튼 하나가 빠져 있다. [1] 자리다.") };
+        [SerializeField] WalkLine[] missingButton2Lines = { new WalkLine("", "버튼 하나가 빠져 있다. [2] 자리다.") };
+        [SerializeField] WalkLine[] button1UsedLines = { new WalkLine("", "빈 자리에 [1] 버튼을 꾹 끼웠다.") };
+        [SerializeField] WalkLine[] button2UsedLines = { new WalkLine("", "빈 자리에 [2] 버튼을 꾹 끼웠다.") };
         // [하드] 젖은 버튼 [2]를 끼우려 할 때 (수건으로 닦아야 함, DialButtonWetness — 사용자 요청 2026-11-03)
         static readonly WalkLine[] wetButton2Lines = { new WalkLine("주인공", "이거.. 감전될 거 같은데?") };
-        [SerializeField] WalkLine[] repairedLines = { new WalkLine("", "(뚜—… 수화기에서 신호음이 들린다. 이제 번호를 누를 수 있다.)") };
+        [SerializeField] WalkLine[] repairedLines = { new WalkLine("", "뚜—… 수화기에서 신호음이 들린다. 이제 번호를 누를 수 있다.") };
 
         [Header("대사 - 전화")]
-        [SerializeField] WalkLine[] brokenKeyLines = { new WalkLine("", "(버튼을 눌러 봤지만 아무 소리도 나지 않는다. 전화가 고장 나 있다.)") };
-        [SerializeField] WalkLine[] handsetDeadLines = { new WalkLine("", "(수화기를 귀에 대 봤지만 아무 소리도 들리지 않는다.)") };
-        [SerializeField] WalkLine[] handsetToneLines = { new WalkLine("", "(뚜— 신호음이 들린다. 어디에 걸어야 할까.)") };
-        [SerializeField] WalkLine[] wrongNumberLines = { new WalkLine("", "(없는 번호라는 안내가 흘러나왔다.)") };
+        [SerializeField] WalkLine[] brokenKeyLines = { new WalkLine("", "버튼을 눌러 봤지만 아무 소리도 나지 않는다. 전화가 고장 나 있다.") };
+        [SerializeField] WalkLine[] handsetDeadLines = { new WalkLine("", "수화기를 귀에 대 봤지만 아무 소리도 들리지 않는다.") };
+        [SerializeField] WalkLine[] handsetToneLines = { new WalkLine("", "뚜— 신호음이 들린다. 어디에 걸어야 할까.") };
+        [SerializeField] WalkLine[] wrongNumberLines = { new WalkLine("", "없는 번호라는 안내가 흘러나왔다.") };
         [SerializeField] WalkLine[] connectedLines =
         {
             new WalkLine("경찰", "네, 112입니다. 지금 계신 곳이 어디입니까?")
@@ -117,15 +117,15 @@ namespace EXOD.Walk
         [SerializeField] WalkLine[] needAddressLines =
         {
             new WalkLine("경찰", "여보세요? 지금 계신 곳 주소를 말씀해 주세요."),
-            new WalkLine("", "(여기가 어디인지 정확히 말해야 한다. 퀵슬롯의 [주소지]를 수화기에 끌어다 놓자.)")
+            new WalkLine("", "여기가 어디인지 정확히 말해야 한다. 퀵슬롯의 [주소지]를 수화기에 끌어다 놓자.")
         };
         [SerializeField] WalkLine[] reportDoneLines =
         {
             new WalkLine("경찰", "확인했습니다. 지금 바로 출동하겠습니다."),
             new WalkLine("경찰", "들키지 않게 평소처럼 행동하세요. 전화는 끊으셔도 됩니다."),
-            new WalkLine("", "(조용히 수화기를 내려놓았다.)")
+            new WalkLine("", "조용히 수화기를 내려놓았다.")
         };
-        [SerializeField] WalkLine[] afterReportLines = { new WalkLine("", "(할 일은 끝났다. 이제 평소처럼 돌아가자.)") };
+        [SerializeField] WalkLine[] afterReportLines = { new WalkLine("", "할 일은 끝났다. 이제 평소처럼 돌아가자.") };
         [Header("대사 - 119 (fireNumber로 걸었을 때)")]
         [SerializeField] WalkLine[] connected119Lines =
         {
@@ -134,17 +134,17 @@ namespace EXOD.Walk
         [SerializeField] WalkLine[] needAddress119Lines =
         {
             new WalkLine("119", "여보세요? 주소를 말씀해 주셔야 출동할 수 있어요."),
-            new WalkLine("", "(여기가 어디인지 정확히 말해야 한다. 퀵슬롯의 [주소지]를 수화기에 끌어다 놓자.)")
+            new WalkLine("", "여기가 어디인지 정확히 말해야 한다. 퀵슬롯의 [주소지]를 수화기에 끌어다 놓자.")
         };
         [SerializeField] WalkLine[] reportDone119Lines =
         {
             new WalkLine("119", "확인했습니다. 경찰에도 바로 알리고 함께 출동하겠습니다."),
             new WalkLine("119", "들키지 않게 평소처럼 행동하세요. 전화는 끊으셔도 됩니다."),
-            new WalkLine("", "(조용히 수화기를 내려놓았다.)")
+            new WalkLine("", "조용히 수화기를 내려놓았다.")
         };
 
         [Tooltip("통화 중에 부스를 나갔을 때")]
-        [SerializeField] WalkLine[] hangUpLeaveLines = { new WalkLine("", "(수화기를 내려놓자 전화가 끊겼다.)") };
+        [SerializeField] WalkLine[] hangUpLeaveLines = { new WalkLine("", "수화기를 내려놓자 전화가 끊겼다.") };
 
         // ---------------- 상태 ----------------
         public PhoneBooth Booth { get; set; }
@@ -269,7 +269,7 @@ namespace EXOD.Walk
                 {
                     // [이지] 수화기 선·버튼 [2]는 처음부터 고쳐져 있으므로 빠진 건 버튼 [1]뿐 (사용자 요청 2026-11-05)
                     if (GameDifficulty.IsEasy && line.text != null && line.text.Contains("수화기 선이 잘려"))
-                        lines.Add(new WalkLine(line.speaker, "(전화기는 다이얼 버튼 [1]이 빠져 있다.)"));
+                        lines.Add(new WalkLine(line.speaker, "전화기는 다이얼 버튼 [1]이 빠져 있다."));
                     else
                         lines.Add(line);
                 }
@@ -513,6 +513,8 @@ namespace EXOD.Walk
             call = CallState.Done;
             reportProgress = reportSeconds;
             ReportedThisWalk = true;
+            if (!PhoneBoothProgress.Reported)
+                DangerLevel.GimmickSolved();   // 기록 점수: 전화 부스 신고 성공도 기믹 클리어 (2026-12-19 사용자 요청, 한 번만). 산책 중이라 위험도는 안 오름
             PhoneBoothProgress.Reported = true;
             if (Booth != null)
             {

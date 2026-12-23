@@ -53,6 +53,8 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
     private GameObject root;
     private GameObject bearVisual;
     private GameObject bearHitbox;
+    // 한 번 말을 건 뒤부터 팔다리를 다 돌려줄 때까지 곰돌이 주변이 반짝임 (사용자 요청 2026-12-18)
+    private GameObject bearSparkles;
     private Sprite incompleteBearSprite;
     private Sprite completeBearSprite;
     private Sprite givingBearSprite;
@@ -157,6 +159,13 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
 
     public void ReturnLimbs()
     {
+        // 방을 나가기 전(곰인형이 말을 걸기 전)에는 그냥 인형 (사용자 요청 2026-12-20)
+        if (SliderManager.Instance != null && !SliderManager.Instance.BedroomOpenedOnce)
+        {
+            DialogueManager.Instance?.StartDialogue(Stage1Dialogues.Thought("그냥 귀여운 곰돌이 인형이다."));
+            return;
+        }
+
         if (completed)
         {
             // 아침 컷신 때 퀵슬롯이 꽉 차서 못 받았으면 여기서 받기
@@ -412,6 +421,65 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
 
         // 새 침실 배경이면 그림 속 안대 곰 자리로 옮김 (2026-11-13)
         BedroomBackground.PlaceBear(visualRect, hitboxRect);
+
+        CreateBearSparkles(hitboxRect);
+    }
+
+    // 침실 단서와 같은 별 반짝임을 곰돌이 클릭 영역 둘레에 붙임 (팔다리를 다 돌려주기 전까지 켜짐, RefreshVisibility)
+    private void CreateBearSparkles(RectTransform hitboxRect)
+    {
+        bearSparkles = new GameObject("곰돌이 반짝임", typeof(RectTransform));
+        bearSparkles.transform.SetParent(root.transform, false);
+        RectTransform group = bearSparkles.GetComponent<RectTransform>();
+        group.anchorMin = hitboxRect.anchorMin;
+        group.anchorMax = hitboxRect.anchorMax;
+        group.pivot = hitboxRect.pivot;
+        group.anchoredPosition = hitboxRect.anchoredPosition;
+        group.sizeDelta = hitboxRect.sizeDelta;
+
+        Sprite star = MakeStarSprite();
+        Vector2 half = hitboxRect.sizeDelta * 0.5f;
+        Vector2[] offsets =
+        {
+            new Vector2(-half.x * 0.55f, half.y * 0.45f),
+            new Vector2(half.x * 0.6f, half.y * 0.1f),
+            new Vector2(-half.x * 0.2f, -half.y * 0.5f),
+            new Vector2(half.x * 0.25f, half.y * 0.7f),
+        };
+        for (int i = 0; i < offsets.Length; i++)
+        {
+            GameObject go = new GameObject("곰돌이 반짝임 " + (i + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(BedroomClueSparkle));
+            go.transform.SetParent(bearSparkles.transform, false);
+            RectTransform r = go.GetComponent<RectTransform>();
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = offsets[i];
+            r.sizeDelta = i % 2 == 0 ? new Vector2(24f, 24f) : new Vector2(16f, 16f);   // (2026-12-19) 별 작게
+            Image image = go.GetComponent<Image>();
+            image.sprite = star;
+            image.color = i == 1 ? new Color(1f, 0.90f, 0.48f, 0.9f) : new Color(1f, 0.98f, 0.78f, 0.95f);
+            image.raycastTarget = false;
+            // 조사 기록에 없는 이름이라 "조사함"으로 꺼지지 않음 (대화·확대 화면 중에만 숨음)
+            go.GetComponent<BedroomClueSparkle>().Configure("bear_talked_sparkle", offsets[i], i * 1.73f);
+        }
+        bearSparkles.SetActive(false);
+    }
+
+    private static Sprite MakeStarSprite()
+    {
+        const int size = 48;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float center = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x - center) / center;
+                float dy = Mathf.Abs(y - center) / center;
+                float arm = Mathf.Min(dx + dy * 3.2f, dy + dx * 3.2f);
+                float alpha = 1f - Mathf.SmoothStep(0.18f, 1f, arm);
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Max(0f, alpha)));
+            }
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
     // 팔다리 위쪽에 못 머리를 그려 보드에 박혀 있는 것처럼 보이게 합니다. (팔다리를 주우면 같이 사라짐)
@@ -519,6 +587,9 @@ internal sealed class BearLimbGimmickManager : MonoBehaviour
             bearVisual.SetActive(showBear);
         if (bearHitbox != null)
             bearHitbox.SetActive(showBear);
+        if (bearSparkles != null)
+            bearSparkles.SetActive(showBear && !completed
+                                   && SliderManager.Instance.BedroomOpenedOnce);   // (2026-12-20) 방 나가기 전엔 반짝임 없음   // (2026-12-19) 처음부터 반짝임, 팔다리를 다 돌려주면 꺼짐
     }
 
     private static QuickSlotEntry FindEntry(QuickSlotInventory inventory, string itemId)

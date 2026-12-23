@@ -16,7 +16,7 @@ using UnityEngine.UI;
 public sealed class StartScreen : MonoBehaviour
 {
     private const string GameTitle = "Exit or Die";
-    private const string Subtitle = "Nemo : No Exit My Love";
+    private const string Subtitle = "No Exit My Love";   // (2026-12-19) "Nemo :" 뺌
     private const string TeamName = "TEAM EXOD";
     private const string StartSceneName = "StartScenes";
     private const string FirstStageSceneName = "SampleScene";
@@ -82,7 +82,7 @@ public sealed class StartScreen : MonoBehaviour
         }
         if (settingsPanel != null && settingsPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
             CloseSettings();
-        if (endingsPanel != null && endingsPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        if (endingsPanel != null && endingsPanel.activeSelf && !endingsAutoStart && Input.GetKeyDown(KeyCode.Escape))
             CloseEndings();
         if (difficultyPanel != null && difficultyPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
             CloseDifficulty();
@@ -116,7 +116,11 @@ public sealed class StartScreen : MonoBehaviour
 
         GameDifficulty.IsEasy = easy;
         difficultyPanel.SetActive(false);
-        OpenRecordInput();
+        // 닉네임·학번이름 기록은 부스 운영 모드에서만 받음 (사용자 요청 2026-12-19)
+        if (BoothMode.IsOn)
+            OpenRecordInput();
+        else
+            StartCoroutine(EndingsThenStart());
     }
 
     // 닉네임·학번이름까지 적으면 진짜 시작 (보이지 않는 기록 타이머도 여기서 시작)
@@ -172,11 +176,34 @@ public sealed class StartScreen : MonoBehaviour
             return;
         }
 
-        GameRecord.Nickname = nickname;
-        GameRecord.StudentId = studentId;
-        recordPanel.SetActive(false);
-        BeginGame();
+        // 중복 닉네임 금지: 시트에 같은 닉네임이 있으면 다시 입력 (확인 못 하면 그냥 진행)
+        if (checkingNickname)
+            return;
+        checkingNickname = true;
+        recordHint.text = "닉네임 확인 중…";
+        recordHint.color = TextColor;
+        StartCoroutine(GameRecord.CheckNicknameTaken(nickname, taken =>
+        {
+            checkingNickname = false;
+            if (recordPanel == null || !recordPanel.activeInHierarchy)
+                return;
+            if (taken == true)
+            {
+                recordHint.text = "이미 있는 닉네임이에요. 다른 닉네임을 입력해 주세요.";
+                recordHint.color = new Color(0.95f, 0.35f, 0.45f, 1f);
+                nicknameInput.ActivateInputField();
+                return;
+            }
+
+            GameRecord.Nickname = nickname;
+            GameRecord.StudentId = studentId;
+            recordPanel.SetActive(false);
+            // (2026-12-19 사용자 요청) 시작하기 전에 엔딩 목록을 잠깐 보여 주고, 지지직 사라지면서 바로 시작
+            StartCoroutine(EndingsThenStart());
+        }));
     }
+
+    private bool checkingNickname;
 
     private void BuildRecordPanel()
     {
@@ -389,6 +416,93 @@ public sealed class StartScreen : MonoBehaviour
     {
         endingsPanel.SetActive(false);
         menuGroup.interactable = true;
+    }
+
+    private const float EndingsPreviewSeconds = 3f;    // 시작 전 엔딩 목록을 보여 주는 시간 (0.6초 뒤부터 클릭·키로 넘김)
+    private const float EndingsGlitchSeconds = 0.9f;   // 마지막 큰 지지직 (사라짐)
+    private bool endingsAutoStart;
+    private TextMeshProUGUI endingsCloseText;
+
+    // 난이도·닉네임을 고른 뒤: 엔딩 목록이 지지직지지직 보이다가 → 마지막에 크게 지지직하며 사라짐 → 게임 시작
+    private IEnumerator EndingsThenStart()
+    {
+        endingsAutoStart = true;
+        OpenEndings();
+        GameObject closeButton = endingsCloseText.transform.parent.gameObject;
+        closeButton.SetActive(false);
+
+        CanvasGroup fade = endingsPanel.GetComponent<CanvasGroup>();
+        if (fade == null)
+            fade = endingsPanel.AddComponent<CanvasGroup>();
+        Vector2 home = endingsWindow.anchoredPosition;
+
+        // 보이는 동안: 작은 지지직이 가끔
+        float nextSmall = Random.Range(0.25f, 0.5f);
+        float smallUntil = -1f;
+        float nextJump = 0f;
+        for (float t = 0f; t < EndingsPreviewSeconds; t += Time.unscaledDeltaTime)
+        {
+            if (t > 0.6f && (Input.anyKeyDown || Input.GetMouseButtonDown(0)))
+                break;
+            if (t >= nextSmall)
+            {
+                EXODSound.Play("glitch", 0.35f);
+                smallUntil = t + Random.Range(0.12f, 0.22f);
+                nextSmall = t + Random.Range(0.5f, 0.9f);
+            }
+            if (t < smallUntil)
+            {
+                if (t >= nextJump)
+                {
+                    endingsWindow.anchoredPosition = home + new Vector2(Random.Range(-14f, 14f), Random.Range(-4f, 4f));
+                    endingsWindow.localScale = new Vector3(Random.Range(1f, 1.03f), Random.Range(0.97f, 1.01f), 1f);
+                    fade.alpha = Random.value < 0.3f ? 0.55f : Random.Range(0.8f, 1f);
+                    nextJump = t + Random.Range(0.025f, 0.05f);
+                }
+            }
+            else
+            {
+                endingsWindow.anchoredPosition = home;
+                endingsWindow.localScale = Vector3.one;
+                fade.alpha = 1f;
+            }
+            yield return null;
+        }
+
+        // 마지막: 크게 지지직 → 가로 한 줄로 찌그러지며 꺼짐 (옛날 TV 꺼지듯)
+        EXODSound.Play("glitch");
+        EXODSound.Play("tv_noise", 0.6f);
+        nextJump = 0f;
+        for (float t = 0f; t < EndingsGlitchSeconds; t += Time.unscaledDeltaTime)
+        {
+            float k = t / EndingsGlitchSeconds;
+            if (k < 0.75f)
+            {
+                if (t >= nextJump)
+                {
+                    endingsWindow.anchoredPosition = home + new Vector2(Random.Range(-90f, 90f), Random.Range(-24f, 24f));
+                    endingsWindow.localScale = new Vector3(Random.Range(0.95f, 1.25f), Random.Range(0.7f, 1.1f), 1f);
+                    fade.alpha = Random.value < 0.35f ? 0.05f : Random.Range(0.5f, 1f);
+                    nextJump = t + Random.Range(0.02f, 0.045f);
+                }
+            }
+            else
+            {
+                float q = (k - 0.75f) / 0.25f;
+                endingsWindow.anchoredPosition = home;
+                endingsWindow.localScale = new Vector3(Mathf.Lerp(1.2f, 0f, q * q), Mathf.Lerp(0.02f, 0.005f, q), 1f);
+                fade.alpha = 1f - q * 0.3f;
+            }
+            yield return null;
+        }
+
+        endingsPanel.SetActive(false);
+        endingsWindow.anchoredPosition = home;
+        endingsWindow.localScale = Vector3.one;
+        fade.alpha = 1f;
+        closeButton.SetActive(true);
+        endingsAutoStart = false;
+        BeginGame();
     }
 
     private static void QuitGame()
@@ -794,17 +908,18 @@ public sealed class StartScreen : MonoBehaviour
     private void BuildTitle()
     {
         Vector2 anchor = new Vector2(0.79f, 0.68f);
-        Vector2 size = new Vector2(900f, 200f);
+        Vector2 size = new Vector2(1000f, 240f);
+        const float titleSize = 150f;   // (2026-12-19 사용자 요청) 110 → 150
 
-        titleGhostCyan = CreateText("제목 잔상(푸른)", canvasRoot, GameTitle, 110f, new Color(0.2f, 0.7f, 0.75f, 0f));
+        titleGhostCyan = CreateText("제목 잔상(푸른)", canvasRoot, GameTitle, titleSize, new Color(0.2f, 0.7f, 0.75f, 0f));
         Place(titleGhostCyan.rectTransform, anchor, size, Vector2.zero);
-        titleGhostRed = CreateText("제목 잔상(붉은)", canvasRoot, GameTitle, 110f, new Color(1f, 0.1f, 0.15f, 0f));
+        titleGhostRed = CreateText("제목 잔상(붉은)", canvasRoot, GameTitle, titleSize, new Color(1f, 0.1f, 0.15f, 0f));
         Place(titleGhostRed.rectTransform, anchor, size, Vector2.zero);
-        title = CreateText("제목", canvasRoot, GameTitle, 110f, TitleColor);
+        title = CreateText("제목", canvasRoot, GameTitle, titleSize, TitleColor);
         Place(title.rectTransform, anchor, size, Vector2.zero);
 
         TextMeshProUGUI subtitle = CreateText("부제", canvasRoot, Subtitle, 34f, new Color(0.62f, 0.58f, 0.60f, 1f));
-        Place(subtitle.rectTransform, new Vector2(0.79f, 0.575f), new Vector2(760f, 50f), Vector2.zero);
+        Place(subtitle.rectTransform, new Vector2(0.79f, 0.555f), new Vector2(760f, 50f), Vector2.zero);
         subtitle.characterSpacing = 4f;
     }
 
@@ -952,6 +1067,7 @@ public sealed class StartScreen : MonoBehaviour
 
         TextMeshProUGUI closeText = CreateText("글자", close.rectTransform, "닫기", 32f, Color.white);
         Stretch(closeText.rectTransform);
+        endingsCloseText = closeText;
 
         endingsPanel.SetActive(false);
     }

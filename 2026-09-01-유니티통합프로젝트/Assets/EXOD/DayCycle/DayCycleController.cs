@@ -132,17 +132,25 @@ public sealed class DayCycleController : MonoBehaviour
         if (keyObtained && !firstWarningShown && RemainingSeconds <= FirstWarningRemaining)
         {
             firstWarningShown = true;
-            GimmickInterrupt.CloseAll();
-            Think(FirstWarningLines);
-            return;
+            // 이미 모든 물건을 제자리에 돌려놨으면 안내하지 않음 (사용자 요청 2026-12-19)
+            if (!AllItemsPutBack())
+            {
+                GimmickInterrupt.CloseAll();
+                Think(FirstWarningLines);
+                return;
+            }
         }
 
         if (keyObtained && !secondWarningShown && RemainingSeconds <= SecondWarningRemaining)
         {
             secondWarningShown = true;
-            GimmickInterrupt.CloseAll();
-            Think(SecondWarningLines);
-            return;
+            // 열쇠를 이미 서랍에 돌려놨으면 안내하지 않음 (사용자 요청 2026-12-19)
+            if (!GoldenKeyPutBack())
+            {
+                GimmickInterrupt.CloseAll();
+                Think(SecondWarningLines);
+                return;
+            }
         }
 
         // 1일차: 5초 남을 때까지 침대를 안 눌렀으면 안내 (사용자 요청 2026-11-03)
@@ -231,15 +239,19 @@ public sealed class DayCycleController : MonoBehaviour
         if (keyObtained && (!firstWarningShown || !secondWarningShown))
         {
             List<string> lines = new List<string>();
-            if (!firstWarningShown)
+            // 이미 제자리에 돌려놓은 건 안내하지 않음 (사용자 요청 2026-12-19)
+            if (!firstWarningShown && !AllItemsPutBack())
                 lines.AddRange(FirstWarningLines);
-            if (!secondWarningShown)
+            if (!secondWarningShown && !GoldenKeyPutBack())
                 lines.AddRange(SecondWarningLines);
 
             firstWarningShown = true;
             secondWarningShown = true;
-            Think(lines.ToArray());
-            return;
+            if (lines.Count > 0)
+            {
+                Think(lines.ToArray());
+                return;
+            }
         }
 
         // 넘어가기 전에 한 번 묻습니다.
@@ -445,6 +457,29 @@ public sealed class DayCycleController : MonoBehaviour
             return true;
 
         return FlashlightGimmick.Instance != null && FlashlightGimmick.Instance.IsViewerOpen;
+    }
+
+    // 지금 모든 물건이 처음 자리에 있는지 (일차 끝 점검과 같은 기준)
+    private static bool AllItemsPutBack()
+    {
+        ItemPositionManager items = ItemPositionManager.Instance;
+        return items != null && items.AreAllItemsInOriginalPlace();
+    }
+
+    // 황금 열쇠가 퀵슬롯에 없고 서랍(처음 자리)에 돌아가 있는지
+    private static bool GoldenKeyPutBack()
+    {
+        ItemPositionManager items = ItemPositionManager.Instance;
+        if (items == null)
+            return false;
+        if (items.GetMisplacedInventoryItemIds().Contains(GoldenKeyItemId))
+            return false;
+        foreach (ItemPositionRecord record in items.GetMisplacedRecords())
+        {
+            if (record.OriginalItemId == GoldenKeyItemId)
+                return false;
+        }
+        return true;
     }
 
     private static bool HasGoldenKey()

@@ -116,8 +116,7 @@ namespace EXOD.Walk
         void ShowLine()
         {
             WalkLine line = lines[index];
-            string speaker = line.speaker != null ? line.speaker.Trim() : "";
-            if (speaker == "얀데레" || speaker == "여주") speaker = "여자친구";   // 팀 DialogueManager와 같은 표기
+            string speaker = DialogueManager.DisplaySpeaker(line.speaker);   // 팀 DialogueManager와 같은 표기 (주인공 → 닉네임)
 
             namePanel.SetActive(speaker.Length > 0);
             nameText.text = speaker;

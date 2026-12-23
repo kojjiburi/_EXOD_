@@ -32,8 +32,8 @@ public static class GameRecord
     public const string GameId = "exod";   // EXOD 탭 B2
     private const string KeyResource = "EXODStage1/RecordKey";   // 열쇠 파일 (커밋 안 함)
     public const string SheetName = "EXOD";
-    public const int NicknameMaxLength = 10;
-    public const int StudentIdMaxLength = 12;   // 예: 10716홍길동
+    public const int NicknameMaxLength = 20;    // 2026-12-19 사용자 요청으로 10 → 20
+    public const int StudentIdMaxLength = 24;   // 예: 10716홍길동 (12 → 24)
 
     // 점수 공식 값
     public const int BaseScore = 30000;
@@ -46,6 +46,7 @@ public static class GameRecord
     public const int GimmickBonus = 1000;
     public const int GoodEndingBonus = 10000;    // 운명의 갈림길 없이 탈출·청혼
     public const int BadEndingPenalty = 10000;   // 간호·순응
+    public const int HardModeBonus = 30000;      // 하드 모드 (2026-12-19: 이지·하드 순위표를 하나로 합치면서 추가)
 
     private const string NicknameKey = "EXOD.Nickname";
     private const string StudentIdKey = "EXOD.StudentId";
@@ -164,14 +165,23 @@ public static class GameRecord
             score += GoodEndingBonus;
         if (bad)
             score -= BadEndingPenalty;
+        if (!GameDifficulty.IsEasy)
+            score += HardModeBonus;
         return score;
     }
 
     /// <summary>엔딩 화면이 뜰 때 한 번 기록을 보냄</summary>
+    /// <summary>마지막으로 낸 점수 (청혼 엔딩 베일에 표시, PlayerFaintController)</summary>
+    public static int LastScore { get; private set; }
+
     public static void Submit(EndingStyle ending)
     {
         if (!IsRunning)
+        {
+            if (!submitted)
+                LastScore = Score(ending);   // 기록 없이 시작한 판(테스트 등)도 화면에는 점수
             return;
+        }
         Runner.Instance.CheckHearts();   // 마지막 하트 변화까지 반영
 
         string nickname = Nickname;
@@ -179,6 +189,12 @@ public static class GameRecord
             nickname = "익명";
         int days = Days;
         int score = Score(ending);
+        LastScore = score;
+        if (!BoothMode.IsOn)
+        {
+            submitted = true;   // 부스 운영 모드가 아니면 닉네임을 안 받으므로 순위표에 안 보냄 (2026-12-19)
+            return;
+        }
         string summary = $"{nickname} / {GameDifficulty.Label} / {EndingName(ending)} / {days}일 / {score}점 "
             + $"(시간 {ElapsedSeconds}초, 하트 -{heartsLost}, 방문 {roomVisits}, 기믹 {gimmicksSolved}개 +{gimmickPoints}, 갈림길 {(fateSeen ? "봄" : "안 봄")})";
         submitted = true;
@@ -220,6 +236,46 @@ public static class GameRecord
             case EndingStyle.Proposal: return "청혼 엔딩";
             case EndingStyle.Escape: return "탈출 엔딩";
             default: return ending.ToString();
+        }
+    }
+
+    /// <summary>
+    /// 시트에 같은 닉네임이 이미 있는지 확인합니다 (중복 닉네임 금지, 사용자 요청 2026-12-19).
+    /// done(true) 있음 / done(false) 없음 / done(null) 확인 못 함(인터넷 끊김 등 → 막지 않음)
+    /// 시트 공용 주소에 ?game=exod 로 물으면 지금 순위표의 이름 목록(rows[].name)을 돌려줌.
+    /// </summary>
+    public static IEnumerator CheckNicknameTaken(string nickname, System.Action<bool?> done)
+    {
+        string wanted = Clean(nickname).ToLowerInvariant();
+        using (UnityWebRequest request = UnityWebRequest.Get(WebAppUrl + "?game=" + GameId))
+        {
+            request.timeout = 8;
+            yield return request.SendWebRequest();
+            string answer = request.downloadHandler != null ? request.downloadHandler.text : string.Empty;
+            if (request.result != UnityWebRequest.Result.Success || !answer.Contains("\"ok\":true"))
+            {
+                Debug.LogWarning("[GameRecord] 닉네임 중복 확인 실패: " + request.error);
+                done(null);
+                yield break;
+            }
+
+            int rows = answer.IndexOf("\"rows\":", System.StringComparison.Ordinal);
+            if (rows < 0)
+            {
+                done(null);
+                yield break;
+            }
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                answer.Substring(rows), "\"name\":\"((?:[^\"\\\\]|\\\\.)*)\""))
+            {
+                string name = System.Text.RegularExpressions.Regex.Unescape(m.Groups[1].Value);
+                if (Clean(name).ToLowerInvariant() == wanted)
+                {
+                    done(true);
+                    yield break;
+                }
+            }
+            done(false);
         }
     }
 

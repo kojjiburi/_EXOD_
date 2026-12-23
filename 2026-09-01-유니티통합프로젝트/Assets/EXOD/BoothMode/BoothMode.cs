@@ -203,17 +203,7 @@ public static class BoothMode
         Top(big.rectTransform, 105f, 64f);
 
         float y = 180f;
-        if (!easy)
-        {
-            TextMeshProUGUI warn = Txt("경고", card, "실패하면 간식, 보상을 받지 못해요!", 30f, WarnColor, font, FontStyles.Normal);
-            warn.enableWordWrapping = false;   // 한 줄로 (두 줄로 넘치면 아래 설명과 겹침)
-            warn.enableAutoSizing = true;
-            warn.fontSizeMin = 20f;
-            warn.fontSizeMax = 30f;
-            Top(warn.rectTransform, y, 48f);
-            warn.gameObject.AddComponent<BoothShake>();
-            y += 58f;
-        }
+        // 하드 카드의 "실패하면 간식, 보상을 받지 못해요!" 경고는 뺌 (사용자 요청 2026-12-19)
 
         string body = easy
             ? "중간에 그만 둘 수 있는 타이밍도 많아요.\n기믹의 난이도가 쉽고 양이 적어요."

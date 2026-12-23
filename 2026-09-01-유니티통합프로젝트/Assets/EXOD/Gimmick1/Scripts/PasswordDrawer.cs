@@ -112,7 +112,7 @@ public class PasswordDrawer : MonoBehaviour
 
         passwordPanel.SetActive(true);
         passwordInput.text = string.Empty;
-        EnsureNumberPad();
+        EnsureNumberPad();   // [터치] 터치스크린 브랜치는 숫자 패드를 띄움 (원본은 2026-12-19 노트북 전용으로 끔)
         ApplyTheme();
         FocusInput();
 
@@ -163,7 +163,7 @@ public class PasswordDrawer : MonoBehaviour
     private void FocusInput()
     {
         passwordInput.shouldHideSoftKeyboard = true;
-        if (!Input.touchSupported)
+        if (!Input.touchSupported)   // [터치] 터치 화면이면 화상 키보드가 뜨지 않게 선택하지 않음
             passwordInput.ActivateInputField();
     }
 

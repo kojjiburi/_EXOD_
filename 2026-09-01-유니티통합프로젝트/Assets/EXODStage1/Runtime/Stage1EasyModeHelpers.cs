@@ -71,10 +71,11 @@ public static class Stage1EasyModeHelpers
             if (block == null || block.GetComponent<UiSparkleStars>() != null)
                 return;
             UiSparkleStars stars = block.AddComponent<UiSparkleStars>();
-            stars.Count = 9;
-            stars.MinSize = 22f;
-            stars.MaxSize = 78f;
-            stars.Period = 0.9f;
+            // (2026-12-20) 너무 과하다고 해서 줄임: 9개·22~78·0.9초 → 4개·14~46·1.5초
+            stars.Count = 4;
+            stars.MinSize = 14f;
+            stars.MaxSize = 46f;
+            stars.Period = 1.5f;
             stars.SortingOrder = 615;   // 금고는 행동 요령 띠(610) 밑에 있어서 그 위로
         }
     }

@@ -275,11 +275,12 @@ public sealed class Stage1FridgeGimmick : MonoBehaviour
         RectTransform pictureRect = picture.GetComponent<RectTransform>();
         pictureRect.anchorMin = Vector2.zero;
         pictureRect.anchorMax = Vector2.one;
-        pictureRect.offsetMin = new Vector2(0f, 230f);
+        // (2026-12-20 사용자 요청) 새 그림(16:9)으로 화면을 꽉 채움. 예전엔 퀵슬롯 위 공간에만 비율 맞춰 넣어서 양옆이 비었음
+        pictureRect.offsetMin = Vector2.zero;
         pictureRect.offsetMax = Vector2.zero;
         Image image = picture.GetComponent<Image>();
         image.sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
-        image.preserveAspect = true;
+        image.preserveAspect = false;
         image.raycastTarget = false;
 
         // 조사 화면과 같은 모양의 [뒤로가기] 버튼 (오른쪽 위 방 이름·타이머·대화 기록 버튼 아래)
