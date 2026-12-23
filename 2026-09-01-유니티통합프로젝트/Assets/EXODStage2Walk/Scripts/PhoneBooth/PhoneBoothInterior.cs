@@ -721,10 +721,10 @@ namespace EXOD.Walk
             });
 
             callTitle = WalkUi.CreateText("제목", panel.rectTransform, 34, WalkUi.NameTextColor, TextAnchor.UpperCenter);
-            SetAnchors(callTitle.rectTransform, new Rect(0.05f, 0.8f, 0.9f, 0.16f));
+            SetAnchors(callTitle.rectTransform, new Rect(0.05f, 0.73f, 0.9f, 0.14f));   // (2026-12-23) 패널 테두리와 안 겹치게 아래로
 
             callBody = WalkUi.CreateText("내용", panel.rectTransform, 28, WalkUi.NameBoxSprite != null ? WalkUi.DialogueTextColor : Color.white, TextAnchor.UpperLeft);
-            SetAnchors(callBody.rectTransform, new Rect(0.08f, 0.18f, 0.84f, 0.6f));
+            SetAnchors(callBody.rectTransform, new Rect(0.08f, 0.16f, 0.84f, 0.56f));
 
             var barBg = WalkUi.CreateImage("진행", panel.rectTransform, null, new Color(0f, 0f, 0f, 0.5f));
             SetAnchors(barBg.rectTransform, new Rect(0.08f, 0.07f, 0.84f, 0.06f));

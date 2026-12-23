@@ -583,12 +583,14 @@ public static class Stage1Dialogues
         Say(Girlfriend, "경찰…?"),
         Say(Girlfriend, "……"),
         Say(Girlfriend, "…자기야. 너야? 네가 부른 거야?"),
+        // ↑ 여기까지 애니메이션 영상 (EscapeEndingCinematic). 영상 끝 → 눈 뜨는 연출 → 아래부터 대화창
+        Narrate("대답 대신 눈을 질끈 감았다."),   // (2026-12-23 대본) "…… " 앞으로 옮기고 내용 변경
         Say(Player, "……"),
-        Narrate("대답 대신 고개를 숙였다."),
         Say(Girlfriend, "…그렇구나."),
         Say(Girlfriend, "괜찮아. 화 안 났어. 진짜야."),
         Narrate("끼익— 문이 열리고, 경찰이 그녀의 손목에 수갑을 채웠다."),
-        Narrate("끌려 나가던 그녀가 문 앞에서 멈춰 돌아봤다."),
+        Narrate("끌려 나가던 그녀가 문 앞에서 멈춰 돌아봤다."),   // 탈출 엔딩 컷신 1 (빛번짐 전환)
+        // 이 뒤 엔딩 화면: 그녀 "금방 돌아올게. 기다려 줘, 자기야 ♡" = 탈출 엔딩 컷신 2 (EscapeEndingLine)
     };
 
     // 기믹 창을 열어 둔 채 10초 동안 아무것도 안 했을 때 (Stage1AntiIdle, 창을 닫고 실패 처리)

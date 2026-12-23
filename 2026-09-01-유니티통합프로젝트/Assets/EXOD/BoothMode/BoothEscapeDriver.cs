@@ -214,7 +214,7 @@ public sealed class BoothEscapeDriver : MonoBehaviour
 
         WalkInput.BlockAll = false;
         EscapeEndingSfx.ArmHandcuffs();
-        Stage1Room.PlayCutscene(Stage1Dialogues.EscapeCutscene(), () =>
+        EscapeEndingCinematic.Play(() =>   // 영상 → 반복 그림 + 대사 (2026-12-23)
         {
             if (PlayerFaintController.Instance != null)
                 PlayerFaintController.Instance.ShowEnding(Stage1Dialogues.EscapeEndingLine, Stage1Dialogues.EscapeEndingTitle,

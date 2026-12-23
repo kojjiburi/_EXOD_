@@ -71,9 +71,50 @@ public sealed class HudSkin : MonoBehaviour
             roomGroup.alpha = alpha;
     }
 
+    // 전화 부스 안에서는 [대화 기록]·[종료] 버튼 숨김 (부스 간판과 겹침, 사용자 요청 2026-12-23)
+    private CanvasGroup logButtonGroup;
+    private CanvasGroup quitButtonGroup;
+    private EXOD.Walk.PhoneBoothInterior booth;
+    private float nextBoothSearch;
+
+    private void HideMenuButtonsInBooth()
+    {
+        if (booth == null && Stage2HouseLink.IsInStage2 && Time.unscaledTime >= nextBoothSearch)
+        {
+            nextBoothSearch = Time.unscaledTime + 1f;
+            booth = FindFirstObjectByType<EXOD.Walk.PhoneBoothInterior>();
+        }
+        bool hide = booth != null && booth.IsOpen;
+        SetRootCanvasVisible(ref logButtonGroup, "대화 기록", !hide);
+        SetRootCanvasVisible(ref quitButtonGroup, "종료 메뉴", !hide);
+    }
+
+    private static void SetRootCanvasVisible(ref CanvasGroup group, string canvasName, bool visible)
+    {
+        if (group == null)
+        {
+            if (visible)
+                return;   // 보이는 게 기본이라 숨길 일이 생길 때만 찾음
+            GameObject go = GameObject.Find(canvasName);
+            if (go == null)
+                return;
+            group = go.GetComponent<CanvasGroup>();
+            if (group == null)
+                group = go.AddComponent<CanvasGroup>();
+        }
+        float alpha = visible ? 1f : 0f;
+        if (group.alpha != alpha)
+        {
+            group.alpha = alpha;
+            group.blocksRaycasts = visible;
+            group.interactable = visible;
+        }
+    }
+
     private void LateUpdate()
     {
         HideRoomLabelWithHud();
+        HideMenuButtonsInBooth();
         if (hearts == null)
         {
             hearts = FindFirstObjectByType<HeartManager>(FindObjectsInactive.Include);
