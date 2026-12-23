@@ -667,7 +667,8 @@ public sealed class PlayerFaintController : MonoBehaviour
         if (DialogueSkin.Enabled)
         {
             Vector4 m = gameOverLineText.margin;
-            m.x = named ? DialogueSkin.TextLeft : DialogueSkin.NameLeft;
+            m.x = named ? DialogueSkin.LeftAfterName(gameOverNameText, speaker) : DialogueSkin.NameLeft;
+            gameOverNameText.textWrappingMode = TextWrappingModes.NoWrap;   // 긴 닉네임 한 줄로
             gameOverLineText.margin = m;
         }
     }
@@ -691,7 +692,7 @@ public sealed class PlayerFaintController : MonoBehaviour
     // 전용 대사창에서 여자친구가 말할 때: 평소 대화(DialoguePortrait)와 같은 크기·자리 (대화창 왼쪽 위, 아랫부분은 대화창 뒤로)
     private Image talkPortrait;
     private const float TalkPortraitHeight = 780f;
-    private const float TalkPortraitHiddenBelow = 215f;
+    private const float TalkPortraitHiddenBelow = 375f;   // 평소 대화(DialoguePortrait.girlfriendHiddenBelow)와 같게 (2026-12-24)
     private const float TalkPortraitLeftInset = 40f;
 
     private void ShowTalkPortrait(bool show)
@@ -738,6 +739,7 @@ public sealed class PlayerFaintController : MonoBehaviour
         Vector2 topLeft = parent.InverseTransformPoint(corners[1]);
         Vector2 parentPivotOffset = new Vector2((0.5f - parent.pivot.x) * parent.rect.width, (0.5f - parent.pivot.y) * parent.rect.height);
         rect.anchoredPosition = topLeft - parentPivotOffset + new Vector2(TalkPortraitLeftInset, -TalkPortraitHiddenBelow) * unit;
+        DialoguePortrait.ApplyTopFill(talkPortrait, 1f - TalkPortraitHiddenBelow / TalkPortraitHeight);   // 대화창 뒤 부분은 안 그림 (비침 방지)
         talkPortrait.gameObject.SetActive(true);
     }
 
@@ -930,9 +932,9 @@ public sealed class PlayerFaintController : MonoBehaviour
     private static readonly string[] SleepLines =
     {
         null, null,
-        "자고 바로 또자서그런가? 몸이 약간 찌뿌둥하다",
-        "하암... 다시 누울까? 포근하네..",
-        ".. 여기서 계속 사는것도 좋을지도?",
+        "자고 바로 또 자서 그런가? 몸이 약간 찌뿌둥하다.",
+        "하암… 다시 누울까? 포근하네…",
+        "…여기서 계속 사는 것도 좋을지도?",
         "여기서 살자.",
     };
 
@@ -974,7 +976,7 @@ public sealed class PlayerFaintController : MonoBehaviour
 
             yield return Fade(blackout, 0f, 1f, 0.6f);
             day++;
-            faintText.text = "<size=230%>DAY " + day + "</size>";   // 기절 문구보다 크게 (사용자 제보 2026-12-24)
+            faintText.text = "<size=273%>DAY-" + day + "</size>";   // 평소 일차 넘김(DayController "DAY-{0}", 120)과 같은 모양·크기 (2026-12-24)
             SetHudDay(day);   // 화면 위쪽 DAY 표시도 같이 (실제 일차 값은 그대로)
             TMP_FontAsset dayFont = HudDayFont();
             if (dayFont != null && faintText.font != dayFont)

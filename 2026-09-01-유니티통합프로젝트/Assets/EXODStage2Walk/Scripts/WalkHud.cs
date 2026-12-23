@@ -65,7 +65,9 @@ namespace EXOD.Walk
             if (manager == null) return;
 
             bool running = manager.IsRunning;
-            if (statusGroup.activeSelf != running) statusGroup.SetActive(running);
+            // 전화 부스 안(Overlay)에선 [그만두기]를 숨김: 부스 화면 위에 겹쳐 보이던 문제 (사용자 제보 2026-12-24)
+            bool showStatus = running && WalkGameManager.Overlay == null;
+            if (statusGroup.activeSelf != showStatus) statusGroup.SetActive(showStatus);
 
             UpdateHover(running);
         }

@@ -183,6 +183,7 @@ public sealed class DangerLevel : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        CaughtAtDayEnd = false;
         safeIcon = Resources.Load<Sprite>(IconFolder + "Danger_Safe_Green");
         normalIcon = Resources.Load<Sprite>(IconFolder + "Danger_Normal_Yellow");
         dangerIcon = Resources.Load<Sprite>(IconFolder + "Danger_Danger_Red");
@@ -786,6 +787,9 @@ public sealed class DangerLevel : MonoBehaviour
     // 하루 시간이 다 됐는데 침대로 넘기지 않았을 때 (DayCycleController): 침실 안이면 '아직도 안 자?' 방문, 밖이면 들킴 → 끝나면 then (다음 일차)
     private System.Action afterAppear;
 
+    /// <summary>이번 일차 끝에 방 밖에서 들켰음 → 다음 아침 "오늘도 얌전히 있었네? / 무사히 넘긴 것 같다"를 빼는 데 씀 (DayEndReport, 2026-12-24)</summary>
+    public static bool CaughtAtDayEnd { get; set; }
+
     public static bool TryAppearAtDayEnd(System.Action then)
     {
         DangerLevel d = Instance;
@@ -805,6 +809,7 @@ public sealed class DangerLevel : MonoBehaviour
         }
         else
         {
+            CaughtAtDayEnd = true;
             d.Appear(true);
         }
         return true;

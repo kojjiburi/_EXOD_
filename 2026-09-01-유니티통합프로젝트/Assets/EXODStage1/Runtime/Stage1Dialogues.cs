@@ -32,7 +32,7 @@ public static class Stage1Dialogues
     public const string NursingEndingLine = "평생 내가 돌봐 줄게. 아무 데도 가지 마 ♡";
     public const string NursingEndingTitle = "간호 엔딩 : 아프지 마, 자기야";
     public const string NursingEndingSubtitle = "몸은 나았다. 하지만 다시는 침대 밖으로 나갈 수 없었다.";
-    public const string FaintText = "플레이어가 기절했다.";
+    public const string FaintText = "…정신을 잃었다.";   // (2026-12-24) 시스템 문구 같던 "플레이어가 기절했다."
 
     // 곰인형 보상 아이템 (냉장고 키패드 비밀번호가 적힌 쪽지)
     public const string FridgeNoteItemId = "fridge_lock_note";
@@ -150,7 +150,7 @@ public static class Stage1Dialogues
     // 물약 기믹 머릿속 생각 4가지 (사용자 문구 2026-11-03): 한 번씩은 꼭 나오고, 그 뒤로는 무작위
     public static readonly string[] PotionThoughts =
     {
-        "탈출하지 말까..",
+        "탈출하지 말까…",
         "생각보다 살기 좋은데?",
         "여자친구도 이쁘잖아..",
         "몰라.. 다 귀찮아...",
@@ -281,7 +281,7 @@ public static class Stage1Dialogues
         Narrate("철컥. 냉장고 문이 열렸다."),
         Narrate("안쪽 깊숙이… 검은 비닐봉지가 들어 있다."),
         Think("서, 설마… 이거… 시… 시체…?"),
-        Think("…그래도 확인은 해야겠지. (부스럭)"),
+        Think("…그래도 확인은 해야겠지."),
     };
 
     // 냉장고 안 그림을 띄운 채로 나오는 대사
@@ -505,7 +505,7 @@ public static class Stage1Dialogues
     // 화장실 금고에 다른 비밀번호를 눌러 볼 때: 곰돌이 쪽지 0214(0 버튼이 없어 2·1·4) / 현관 5231 (RestroomGimmick)
     public static List<DialogueLine> SafeWrongNote() => new List<DialogueLine>
     {
-        Think("아.. 여긴 아닌거같다."),
+        Think("아… 여긴 아닌 것 같다."),
         Think("애초에 버튼 9개 다 누르지 않으면 안열리는 구조같다."),
     };
 
@@ -566,7 +566,7 @@ public static class Stage1Dialogues
         Think("…반지가, 빠지지 않는다."),
     };
 
-    public const string ProposalEndingLine = "이제 아무데도 가지마";
+    public const string ProposalEndingLine = "이제 아무 데도 가지 마";
     public const string ProposalEndingTitle = "청혼 엔딩 : 해피 엔딩…?";
     public const string ProposalEndingSubtitle = "우리는 오래오래 행복하게 살았습니다. …아마도.";
 
@@ -618,7 +618,7 @@ public static class Stage1Dialogues
         Narrate("산책을 나가려다가 멈췄다."),
         Think("그녀가 언젠가 말했던 게 떠올랐다."),
         Say(Girlfriend, "첫날부터 밖에 나가려고? 나 화낼거야."),
-        Think("....."),
+        Think("……"),
         Think("…아직 첫날이니까 오늘은 집 안부터 살펴보자."),
     };
 
@@ -630,14 +630,14 @@ public static class Stage1Dialogues
         Think("그녀가 언젠가 말했던 게 떠올랐다."),
         Say(Girlfriend, "지금 나가면 나 화낼거야."),
         Say(Girlfriend, "잠자는 시간인데 밖에 나가려고?"),
-        Think("....."),
+        Think("……"),
         Think("지금 나가면 자는 시간까지 돌아오지 못할 것 같다."),
     };
 
     // 같은 날 다시 현관문을 누르면 (산책 들킴 그림이 대사 위로 75%까지 서서히 나타남)
     public static List<DialogueLine> WalkTooLateAgain() => new List<DialogueLine>
     {
-        Think("그녀의 모습이 아른거린다..."),
+        Think("그녀의 모습이 아른거린다…"),
         Think("내일 나가자."),
     };
 
@@ -645,7 +645,7 @@ public static class Stage1Dialogues
     public static List<DialogueLine> WalkReturnHurry() => new List<DialogueLine>
     {
         Think("시간이 아슬아슬하다."),
-        Think("얼른 정리하고 자러가자."),
+        Think("얼른 정리하고 자러 가자."),
     };
 
     // 10의 배수 일차 아침: 하트 +1 (DayEndReport)

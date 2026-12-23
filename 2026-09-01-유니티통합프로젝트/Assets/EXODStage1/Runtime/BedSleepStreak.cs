@@ -117,9 +117,9 @@ public sealed class BedSleepStreak : MonoBehaviour
         string text;
         switch (count)
         {
-            case 1: text = quick ? "많이 잤더니 오히려 더 피곤하다." : "자고 바로 또 자서 그런가? 몸이 약간 찌뿌둥하다"; break;
-            case 2: text = "하암... 다시 누울까? 포근하네.."; break;
-            case 3: text = ".. 여기서 계속 사는것도 좋을지도?"; break;
+            case 1: text = quick ? "많이 잤더니 오히려 더 피곤하다." : "자고 바로 또 자서 그런가? 몸이 약간 찌뿌둥하다."; break;
+            case 2: text = "하암… 다시 누울까? 포근하네…"; break;
+            case 3: text = "…여기서 계속 사는 것도 좋을지도?"; break;
             default: text = "여기서 살자."; break;
         }
 

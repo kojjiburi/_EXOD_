@@ -193,6 +193,7 @@ public class InspectionManager : MonoBehaviour
         detailImage.sprite = item.DetailSprite;
         detailImage.preserveAspect = true;
         ApplyDetailLayout(item);
+        MoveCloseButtonBelowTimer();
         inspectionPanel.SetActive(true);
         HideOtherUi();
 
@@ -288,6 +289,49 @@ public class InspectionManager : MonoBehaviour
 
         detailRect.sizeDelta = isCalendar ? CalendarDetailSize : DefaultDetailSize;
         detailRect.anchoredPosition = isCalendar ? new Vector2(0f, 35f) : Vector2.zero;
+        FitAboveDialogueBox(detailRect);
+    }
+
+    // [뒤로가기]가 오른쪽 위 제한시간 글자와 겹쳐서, 제한시간 아래로 내림 (사용자 제보 2026-12-24)
+    private const float CloseButtonDrop = 110f;
+    private bool closeButtonMoved;
+
+    private void MoveCloseButtonBelowTimer()
+    {
+        if (closeButtonMoved || closeButton == null)
+            return;
+        closeButtonMoved = true;
+        RectTransform r = closeButton.GetComponent<RectTransform>();
+        r.anchoredPosition += new Vector2(0f, -CloseButtonDrop);
+    }
+
+    // 확대 그림 아랫부분이 대화창에 가려지던 문제 (메모의 "'사'랑해의 '사'", 달력 마지막 줄): 대화창 위 빈자리에 맞춰 줄이고 올림 (사용자 제보 2026-12-24)
+    private const float DetailTopMargin = 110f;    // 위쪽 HUD(하트·일차) 자리
+    private const float DetailBoxGap = 14f;
+
+    private static void FitAboveDialogueBox(RectTransform detailRect)
+    {
+        RectTransform parent = detailRect.parent as RectTransform;
+        RectTransform box = DialogueManager.Instance != null ? DialogueManager.Instance.DialoguePanelRect : null;
+        if (parent == null || box == null)
+            return;
+
+        Vector3[] corners = new Vector3[4];
+        box.GetWorldCorners(corners);
+        float boxTop = parent.InverseTransformPoint(corners[1]).y;   // 부모 기준점 좌표
+        float pivotOffset = (0.5f - parent.pivot.y) * parent.rect.height;
+        float top = parent.rect.yMax - DetailTopMargin;
+        float bottom = boxTop + DetailBoxGap;
+        float available = top - bottom;
+        if (available < 100f)
+            return;
+
+        Vector2 size = detailRect.sizeDelta;
+        if (size.y > available)
+            size *= available / size.y;
+        detailRect.sizeDelta = size;
+        float centerY = (top + bottom) * 0.5f;
+        detailRect.anchoredPosition = new Vector2(detailRect.anchoredPosition.x, centerY - pivotOffset);
     }
 
     private void HideOtherUi()
