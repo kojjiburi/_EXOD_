@@ -663,7 +663,18 @@ public sealed class PlayerFaintController : MonoBehaviour
         gameOverNameBox.gameObject.SetActive(named);
         if (named)
             gameOverNameText.text = speaker;
+        // 화자 이름이 없는 줄(혼잣말·서술)은 평소 대화처럼 이름 자리(맨 앞)부터 (사용자 제보 2026-12-24)
+        if (DialogueSkin.Enabled)
+        {
+            Vector4 m = gameOverLineText.margin;
+            m.x = named ? DialogueSkin.TextLeft : DialogueSkin.NameLeft;
+            gameOverLineText.margin = m;
+        }
     }
+
+    /// <summary>엔딩·갈림길 전용 대화창이 화면에 보이는 중 (DialogueSkin이 아이템창을 숨기는 데 씀)</summary>
+    public bool LineBoxShowing => gameOverLineRoot != null && gameOverLineRoot.activeInHierarchy
+        && gameOverLineGroup != null && gameOverLineGroup.alpha > 0.01f;
 
     // 다른 엔딩 연출에 넘기기 전 원래 모양으로
     private void RestoreLineBox()
@@ -963,8 +974,11 @@ public sealed class PlayerFaintController : MonoBehaviour
 
             yield return Fade(blackout, 0f, 1f, 0.6f);
             day++;
-            faintText.text = "DAY " + day;
+            faintText.text = "<size=230%>DAY " + day + "</size>";   // 기절 문구보다 크게 (사용자 제보 2026-12-24)
             SetHudDay(day);   // 화면 위쪽 DAY 표시도 같이 (실제 일차 값은 그대로)
+            TMP_FontAsset dayFont = HudDayFont();
+            if (dayFont != null && faintText.font != dayFont)
+                faintText.font = dayFont;   // 처음 한 프레임 다른 글꼴로 보이던 것 막음 (2026-12-24)
             faintText.gameObject.SetActive(true);
             yield return new WaitForSecondsRealtime(1.1f);
         }
@@ -981,6 +995,14 @@ public sealed class PlayerFaintController : MonoBehaviour
         HandOff();
         ShowEnding(Stage1Dialogues.PotionEndingLine, Stage1Dialogues.PotionEndingTitle,
             Stage1Dialogues.PotionEndingSubtitle, EndingStyle.Submission);
+    }
+
+    private static TMP_FontAsset HudDayFont()
+    {
+        foreach (DayText hud in FindObjectsByType<DayText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (hud != null && hud.DAY != null && hud.DAY.font != null)
+                return hud.DAY.font;
+        return null;
     }
 
     private static void SetHudDay(int day)
