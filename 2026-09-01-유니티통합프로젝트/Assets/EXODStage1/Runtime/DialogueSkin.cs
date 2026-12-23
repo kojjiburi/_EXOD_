@@ -24,7 +24,7 @@ public sealed class DialogueSkin : MonoBehaviour
     private const float BottomMargin = 44f;         // 2026-12-19 살짝 위로 (14 → 44)
     private const float BoxAspect = 1728f / 383f;   // 그림 비율 그대로
     // 대화창 안쪽 배치
-    private const float NameLeft = 56f;
+    public const float NameLeft = 56f;
     private const float NameTop = 46f;
     private const float NameWidth = 250f;
     public const float TextLeft = 320f;            // 대사 시작 위치 (이름 칸 오른쪽)
@@ -75,7 +75,9 @@ public sealed class DialogueSkin : MonoBehaviour
             Setup(dm);
 
         Layout();
-        ShowQuickSlot(!dm.IsDialogueOpen);
+        // 엔딩·갈림길 전용 대화창이 떠 있을 때도 아이템창 숨김 (사용자 제보 2026-12-24)
+        bool endingBox = PlayerFaintController.Instance != null && PlayerFaintController.Instance.LineBoxShowing;
+        ShowQuickSlot(!dm.IsDialogueOpen && !endingBox);
     }
 
     private void Setup(DialogueManager dm)
