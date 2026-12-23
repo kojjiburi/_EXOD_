@@ -213,7 +213,7 @@ public sealed class StartScreen : MonoBehaviour
         recordPanel = dim.gameObject;
 
         Image window = CreateImage("기록 입력 창", dim.rectTransform, new Color(0.07f, 0.04f, 0.05f, 1f));
-        Place(window.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(900f, 600f), Vector2.zero);
+        Place(window.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(900f, 600f), new Vector2(0f, 230f));   // [터치] 아래 화면 키보드 자리만큼 위로
         Outline outline = window.gameObject.AddComponent<Outline>();
         outline.effectColor = new Color(0.45f, 0.06f, 0.1f, 1f);
         outline.effectDistance = new Vector2(3f, -3f);
@@ -225,6 +225,8 @@ public sealed class StartScreen : MonoBehaviour
         studentIdInput = CreateRecordField(window.rectTransform, "학번이름", "예: 10716홍길동", GameRecord.StudentIdMaxLength, -35f);
         nicknameInput.onSubmit.AddListener(_ => studentIdInput.ActivateInputField());
         studentIdInput.onSubmit.AddListener(_ => ConfirmRecordInput());
+        // [터치] 노트북 화면 공유 터치 모니터에선 윈도우 키보드가 안 떠서 화면 키보드를 붙임 (2026-12-23)
+        TouchKeyboard.Create(dim.rectTransform, font, new[] { nicknameInput, studentIdInput }, ConfirmRecordInput);
 
         recordHint = CreateText("안내", window.rectTransform, string.Empty, 24f, TextColor);
         Place(recordHint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 40f), new Vector2(0f, -125f));
