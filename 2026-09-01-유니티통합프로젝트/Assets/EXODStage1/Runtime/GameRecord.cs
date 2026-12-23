@@ -20,8 +20,9 @@ using UnityEngine.Networking;
 ///   − 배드 엔딩(간호·순응) 10000
 ///
 /// 보내는 곳: 컴파일러 게임 점수 시트의 공용 기록 주소 ("먼저 읽기" 탭 3번). EXOD 탭 11행부터 한 줄씩 적힘.
-///   HTTP POST, JSON {"game":"exod","key":열쇠,"name":별명,"values":[점수, 걸린 시간(초), 일차],"id":판마다 새 글자}
-///   EXOD 탭 순위 기준(노란 칸, 2026-12-18 확인): 1순위 점수(클수록 위) / 2순위 걸린 시간 초(작을수록 위) / 3순위 일차(작을수록 위). 숫자만 받음.
+///   HTTP POST, JSON {"game":"exod","key":열쇠,"name":별명,"values":[엔딩 등급, 점수, 걸린 시간(초)],"id":판마다 새 글자}
+///   EXOD 탭 순위 기준(노란 칸, 2026-12-23 변경): 1순위 엔딩 등급(클수록 위) / 2순위 점수(클수록 위) / 3순위 걸린 시간 초(작을수록 위). 숫자만 받음.
+///   엔딩 등급(EndingRank): 탈출·청혼 3 / 순응 2 / 간호 1 / 운명의 갈림길을 봤으면 0 (사용자 요청 2026-12-23, 전엔 3순위가 일차였음)
 ///   학번이름은 이 형식에 칸이 없어 보내지 않음 (기기에만 저장).
 /// ⚠ 열쇠(EXOD 탭 E2)는 공개 GitHub에 올리면 안 되므로 코드에 없음:
 ///   Assets/Resources/EXODStage1/RecordKey.txt 에 열쇠 한 줄만 적어 둠 (.git/info/exclude로 커밋 제외). 파일이 없으면 보내지 않음.
@@ -195,7 +196,7 @@ public static class GameRecord
             submitted = true;   // 부스 운영 모드가 아니면 닉네임을 안 받으므로 순위표에 안 보냄 (2026-12-19)
             return;
         }
-        string summary = $"{nickname} / {GameDifficulty.Label} / {EndingName(ending)} / {days}일 / {score}점 "
+        string summary = $"{nickname} / {GameDifficulty.Label} / {EndingName(ending)}(등급 {EndingRank(ending)}) / {days}일 / {score}점 "
             + $"(시간 {ElapsedSeconds}초, 하트 -{heartsLost}, 방문 {roomVisits}, 기믹 {gimmicksSolved}개 +{gimmickPoints}, 갈림길 {(fateSeen ? "봄" : "안 봄")})";
         submitted = true;
 
@@ -210,9 +211,24 @@ public static class GameRecord
         Debug.Log("[GameRecord] 기록 보냄: " + summary);
 
         string json = "{\"game\":" + Json(GameId) + ",\"key\":" + Json(key) + ",\"name\":" + Json(nickname)
-            + ",\"values\":[" + score + "," + ElapsedSeconds + "," + days + "]"   // EXOD 탭 순위 기준: 점수 / 걸린 시간(초) / 일차. 숫자만 받음
+            + ",\"values\":[" + EndingRank(ending) + "," + score + "," + ElapsedSeconds + "]"   // EXOD 탭 순위 기준: 엔딩 등급 / 점수 / 걸린 시간(초). 숫자만 받음 (2026-12-23)
             + ",\"id\":" + Json(System.Guid.NewGuid().ToString("N")) + "}";
         Runner.Instance.StartCoroutine(Send(json));
+    }
+
+    /// <summary>시트 1순위 엔딩 등급: 탈출·청혼 3 / 순응 2 / 간호 1 / 운명의 갈림길을 봤으면 0 (사용자 요청 2026-12-23)</summary>
+    public static int EndingRank(EndingStyle ending)
+    {
+        if (fateSeen)
+            return 0;
+        switch (ending)
+        {
+            case EndingStyle.Escape:
+            case EndingStyle.Proposal: return 3;
+            case EndingStyle.Submission: return 2;
+            case EndingStyle.GameOver: return 1;
+            default: return 0;
+        }
     }
 
     private static string Json(string value)
