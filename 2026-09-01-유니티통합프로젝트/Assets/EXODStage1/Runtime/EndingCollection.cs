@@ -70,6 +70,7 @@ public static class EndingCollection
             Subtitle = Stage1Dialogues.EscapeEndingSubtitle,
             LastLine = Stage1Dialogues.EscapeEndingLine,
             Accent = new Color(0.45f, 0.62f, 1f, 1f),
+            CardImage = "Ending_Escape",   // 사용자 그림 2026-12-23
         },
     };
 

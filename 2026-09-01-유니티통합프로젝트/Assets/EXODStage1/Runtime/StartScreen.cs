@@ -421,20 +421,47 @@ public sealed class StartScreen : MonoBehaviour
     private const float EndingsPreviewSeconds = 3f;    // 시작 전 엔딩 목록을 보여 주는 시간 (0.6초 뒤부터 클릭·키로 넘김)
     private const float EndingsGlitchSeconds = 0.9f;   // 마지막 큰 지지직 (사라짐)
     private bool endingsAutoStart;
+    private const string StartEndingsPreviewPath = "EXODStage1/StartEndingsPreview";   // 시작할 때 잠깐 보이는 엔딩 카드 콜라주 (사용자 그림 2026-12-23)
     private TextMeshProUGUI endingsCloseText;
 
     // 난이도·닉네임을 고른 뒤: 엔딩 목록이 지지직지지직 보이다가 → 마지막에 크게 지지직하며 사라짐 → 게임 시작
     private IEnumerator EndingsThenStart()
     {
         endingsAutoStart = true;
-        OpenEndings();
-        GameObject closeButton = endingsCloseText.transform.parent.gameObject;
-        closeButton.SetActive(false);
+        // (2026-12-23 사용자 그림) 엔딩 목록 대신 지지직거리는 엔딩 카드 콜라주 그림을 보여 줌. 그림이 없으면 예전처럼 엔딩 목록
+        Texture2D previewTexture = Resources.Load<Texture2D>(StartEndingsPreviewPath);
+        GameObject panelObj;
+        RectTransform win;
+        GameObject closeButton = null;
+        if (previewTexture != null)
+        {
+            Image dim = CreateImage("시작 엔딩 미리보기", canvasRoot, new Color(0f, 0f, 0f, 0.88f));
+            dim.raycastTarget = true;
+            panelObj = dim.gameObject;
+            GameObject pic = new GameObject("그림", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            pic.transform.SetParent(panelObj.transform, false);
+            win = pic.GetComponent<RectTransform>();
+            win.anchorMin = Vector2.zero;
+            win.anchorMax = Vector2.one;
+            win.offsetMin = win.offsetMax = Vector2.zero;
+            RawImage raw = pic.GetComponent<RawImage>();
+            raw.texture = previewTexture;
+            raw.raycastTarget = false;
+            panelObj.transform.SetAsLastSibling();
+        }
+        else
+        {
+            OpenEndings();
+            closeButton = endingsCloseText.transform.parent.gameObject;
+            closeButton.SetActive(false);
+            panelObj = endingsPanel;
+            win = endingsWindow;
+        }
 
-        CanvasGroup fade = endingsPanel.GetComponent<CanvasGroup>();
+        CanvasGroup fade = panelObj.GetComponent<CanvasGroup>();
         if (fade == null)
-            fade = endingsPanel.AddComponent<CanvasGroup>();
-        Vector2 home = endingsWindow.anchoredPosition;
+            fade = panelObj.AddComponent<CanvasGroup>();
+        Vector2 home = win.anchoredPosition;
 
         // 보이는 동안: 작은 지지직이 가끔
         float nextSmall = Random.Range(0.25f, 0.5f);
@@ -454,16 +481,16 @@ public sealed class StartScreen : MonoBehaviour
             {
                 if (t >= nextJump)
                 {
-                    endingsWindow.anchoredPosition = home + new Vector2(Random.Range(-14f, 14f), Random.Range(-4f, 4f));
-                    endingsWindow.localScale = new Vector3(Random.Range(1f, 1.03f), Random.Range(0.97f, 1.01f), 1f);
+                    win.anchoredPosition = home + new Vector2(Random.Range(-14f, 14f), Random.Range(-4f, 4f));
+                    win.localScale = new Vector3(Random.Range(1f, 1.03f), Random.Range(0.97f, 1.01f), 1f);
                     fade.alpha = Random.value < 0.3f ? 0.55f : Random.Range(0.8f, 1f);
                     nextJump = t + Random.Range(0.025f, 0.05f);
                 }
             }
             else
             {
-                endingsWindow.anchoredPosition = home;
-                endingsWindow.localScale = Vector3.one;
+                win.anchoredPosition = home;
+                win.localScale = Vector3.one;
                 fade.alpha = 1f;
             }
             yield return null;
@@ -480,8 +507,8 @@ public sealed class StartScreen : MonoBehaviour
             {
                 if (t >= nextJump)
                 {
-                    endingsWindow.anchoredPosition = home + new Vector2(Random.Range(-90f, 90f), Random.Range(-24f, 24f));
-                    endingsWindow.localScale = new Vector3(Random.Range(0.95f, 1.25f), Random.Range(0.7f, 1.1f), 1f);
+                    win.anchoredPosition = home + new Vector2(Random.Range(-90f, 90f), Random.Range(-24f, 24f));
+                    win.localScale = new Vector3(Random.Range(0.95f, 1.25f), Random.Range(0.7f, 1.1f), 1f);
                     fade.alpha = Random.value < 0.35f ? 0.05f : Random.Range(0.5f, 1f);
                     nextJump = t + Random.Range(0.02f, 0.045f);
                 }
@@ -489,18 +516,25 @@ public sealed class StartScreen : MonoBehaviour
             else
             {
                 float q = (k - 0.75f) / 0.25f;
-                endingsWindow.anchoredPosition = home;
-                endingsWindow.localScale = new Vector3(Mathf.Lerp(1.2f, 0f, q * q), Mathf.Lerp(0.02f, 0.005f, q), 1f);
+                win.anchoredPosition = home;
+                win.localScale = new Vector3(Mathf.Lerp(1.2f, 0f, q * q), Mathf.Lerp(0.02f, 0.005f, q), 1f);
                 fade.alpha = 1f - q * 0.3f;
             }
             yield return null;
         }
 
-        endingsPanel.SetActive(false);
-        endingsWindow.anchoredPosition = home;
-        endingsWindow.localScale = Vector3.one;
-        fade.alpha = 1f;
-        closeButton.SetActive(true);
+        if (previewTexture != null)
+        {
+            Destroy(panelObj);
+        }
+        else
+        {
+            endingsPanel.SetActive(false);
+            endingsWindow.anchoredPosition = home;
+            endingsWindow.localScale = Vector3.one;
+            fade.alpha = 1f;
+            closeButton.SetActive(true);
+        }
         endingsAutoStart = false;
         BeginGame();
     }
