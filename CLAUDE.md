@@ -92,6 +92,6 @@
 ## 탈출 엔딩 연출 (2026-12-23)
 - 코드: `Assets/EXODStage1/Runtime/EscapeEndingCinematic.cs` (대사: `Stage1Dialogues.EscapeCutscene`)
 - 순서: 검은 화면 대사(딩동 / "…이 시간에 누구지?") → 애니메이션 영상(`Resources/EXODStage1/EscapeEnding/EscapeEnding_Video.mp4`, "경찰입니다!"~"…네가 부른 거야?"가 영상 안에 있음) → 눈 뜨는 연출 → 마지막 컷 반복 그림(`EscapeEndingLoop_Full_0/1`, 초당 6장) + "대답 대신 눈을 질끈 감았다." 부터 대화창 → 수갑 대사에서 검게 페이드(철컥 소리) → "끌려 나가던 그녀가…" = **컷신 1**(빛번짐 전환) → 엔딩 화면 "금방 돌아올게…" = **컷신 2** → 경찰차 불빛
-- **컷신 1·2 그림은 아직 없음 (추후 받음)**. 받으면 이 이름으로 넣기만 하면 됨:
+- 컷신 1·2 그림 (2026-12-23 넣음):
   - 컷신 1: `Assets/Resources/EXODStage1/EscapeEnding/EscapeCutscene1.png`
   - 컷신 2: `Assets/Resources/EXODStage1/EndingCutscene_Escape.png`

@@ -161,6 +161,20 @@ public sealed class EscapeEndingCinematic : MonoBehaviour
         if (!blackStarted)
             yield return FadeBlack(0.6f);
 
+        // 컷신 1이 떠 있으면 검게 사라진 뒤 엔딩 화면(컷신 2가 검은 화면에서 나타남)으로
+        if (cutscene1 != null && cutscene1.gameObject.activeSelf)
+        {
+            float f = 0f;
+            const float fade = 0.8f;
+            while (f < fade)
+            {
+                f += Time.unscaledDeltaTime;
+                cutscene1.color = new Color(1f, 1f, 1f, 1f - Mathf.SmoothStep(0f, 1f, f / fade));
+                yield return null;
+            }
+            cutscene1.gameObject.SetActive(false);
+        }
+
         DialogueOnTop.Lower(SortingOrder + 1);
         DialoguePortrait.HideGirlfriend = hideGirlfriendBefore;
 
