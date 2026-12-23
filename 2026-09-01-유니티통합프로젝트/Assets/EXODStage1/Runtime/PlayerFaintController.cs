@@ -362,6 +362,7 @@ public sealed class PlayerFaintController : MonoBehaviour
             case EndingStyle.GameOver: name = "EndingCutscene_Nursing"; break;
             case EndingStyle.Submission: name = "EndingCutscene_Submission"; break;
             case EndingStyle.Proposal: name = "EndingCutscene_Proposal"; break;   // 화장실에서 반지 끼워 주는 그림 (사용자 그림 2026-12-19)
+            case EndingStyle.Escape: name = "EndingCutscene_Escape"; break;       // 탈출 엔딩 컷신 2 ("금방 돌아올게…") — 그림은 추후 (2026-12-23)
             default: return null;
         }
         return Resources.Load<Texture2D>("EXODStage1/" + name);

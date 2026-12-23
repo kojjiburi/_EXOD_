@@ -95,7 +95,7 @@ public sealed class Stage2HouseLink : MonoBehaviour
                 return false;
             EscapeEndingSfx.ArmHandcuffs();
             EndingState.Begin();
-            Stage1Room.PlayCutscene(Stage1Dialogues.EscapeCutscene(), onDone);
+            EscapeEndingCinematic.Play(onDone);   // 영상 → 반복 그림 + 대사 (2026-12-23)
             return true;
         };
         // 탈출 엔딩 화면도 다른 엔딩과 같은 화려한 화면으로 (여자친구 마지막 대사 → 경찰차 불빛)
