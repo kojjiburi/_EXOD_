@@ -20,8 +20,8 @@ using UnityEngine.Networking;
 ///   − 배드 엔딩(간호·순응) 10000
 ///
 /// 보내는 곳: 컴파일러 게임 점수 시트의 공용 기록 주소 ("먼저 읽기" 탭 3번). EXOD 탭 11행부터 한 줄씩 적힘.
-///   HTTP POST, JSON {"game":"exod","key":열쇠,"name":별명,"values":["진엔딩" 등 엔딩 표시명, 점수, 걸린 시간(초)],"id":판마다 새 글자}
-///   EXOD 탭 순위 기준(노란 칸, 2026-12-23 변경): 1순위 엔딩(글자, 좋은 순서 "진엔딩, 타임오버 · 진엔딩, 배드엔딩") / 2순위 점수(클수록 위) / 3순위 걸린 시간 초(작을수록 위).
+///   HTTP POST, JSON {"game":"exod","key":열쇠,"name":별명,"values":["진엔딩" 등 엔딩 표시명, 난이도("하드"/"이지"), 점수],"id":판마다 새 글자}
+///   EXOD 탭 순위 기준(노란 칸, 2026-12-23 변경): 1순위 엔딩(글자, 좋은 순서 "진엔딩, 타임오버 · 진엔딩, 배드엔딩") / 2순위 난이도(글자, 좋은 순서 "하드, 이지") / 3순위 점수(클수록 위). 걸린 시간은 안 보냄(엔딩 화면에만 표시).
 ///   엔딩(EndingLabel): 진엔딩(탈출·청혼, 운명의 갈림길 안 봄) / 타임오버 · 진엔딩(갈림길을 보고 탈출·청혼) / 배드엔딩(순응·간호)
 ///   (사용자 요청 2026-12-23, 전엔 3순위가 일차였음). 글자로 보내고, 시트 C9에 적힌 순서대로 순위가 매겨짐
 ///   학번이름은 이 형식에 칸이 없어 보내지 않음 (기기에만 저장).
@@ -114,6 +114,7 @@ public static class GameRecord
         gimmicksSolved = 0;
         fateSeen = false;
         LastStatus = string.Empty;
+        HasLastRecord = false;
         Runner.Instance.ResetHeartWatch();
     }
 
@@ -176,6 +177,22 @@ public static class GameRecord
     /// <summary>마지막으로 낸 점수 (청혼 엔딩 베일에 표시, PlayerFaintController)</summary>
     public static int LastScore { get; private set; }
 
+    // ─── 엔딩 화면 기록 칸 (부스 운영 모드, 사용자 요청 2026-12-23) ───
+    /// <summary>이번 판 기록을 엔딩 화면에 보여 줄 수 있는지 (부스 운영 모드에서 낸 판)</summary>
+    public static bool HasLastRecord { get; private set; }
+    public static string LastNickname { get; private set; } = string.Empty;
+    public static string LastEndingLabel { get; private set; } = string.Empty;
+    public static string LastDifficultyLabel { get; private set; } = string.Empty;
+    public static int LastElapsedSeconds { get; private set; }
+    /// <summary>지금 순위 (1부터). 0 = 확인 중, -1 = 확인 못 함</summary>
+    public static int LastRank { get; private set; }
+    public static int LastRankTotal { get; private set; }
+    /// <summary>순위를 받아 왔거나 못 받았을 때 (EndingScreen이 기록 칸을 다시 씀)</summary>
+    public static event System.Action LastRecordChanged;
+
+    /// <summary>시트 2순위 난이도: "하드" / "이지" 글자로 보냄 (시트 D9 "하드, 이지" 순서, 사용자 요청 2026-12-23)</summary>
+    public static string DifficultyValue => GameDifficulty.Label;
+
     public static void Submit(EndingStyle ending)
     {
         if (!IsRunning)
@@ -197,6 +214,13 @@ public static class GameRecord
             submitted = true;   // 부스 운영 모드가 아니면 닉네임을 안 받으므로 순위표에 안 보냄 (2026-12-19)
             return;
         }
+        HasLastRecord = true;
+        LastNickname = nickname;
+        LastEndingLabel = EndingLabel(ending);
+        LastDifficultyLabel = GameDifficulty.Label;
+        LastElapsedSeconds = ElapsedSeconds;
+        LastRank = 0;
+        LastRankTotal = 0;
         string summary = $"{nickname} / {GameDifficulty.Label} / {EndingName(ending)}({EndingLabel(ending)}) / {days}일 / {score}점 "
             + $"(시간 {ElapsedSeconds}초, 하트 -{heartsLost}, 방문 {roomVisits}, 기믹 {gimmicksSolved}개 +{gimmickPoints}, 갈림길 {(fateSeen ? "봄" : "안 봄")})";
         submitted = true;
@@ -207,14 +231,55 @@ public static class GameRecord
         {
             LastStatus = "기록 열쇠가 없어 저장하지 않았습니다.";
             Debug.Log("[GameRecord] RecordKey.txt가 없어 보내지 않음: " + summary);
+            SetRank(-1, 0);
             return;
         }
         Debug.Log("[GameRecord] 기록 보냄: " + summary);
 
         string json = "{\"game\":" + Json(GameId) + ",\"key\":" + Json(key) + ",\"name\":" + Json(nickname)
-            + ",\"values\":[" + Json(EndingLabel(ending)) + "," + score + "," + ElapsedSeconds + "]"   // EXOD 탭 순위 기준: 엔딩(글자) / 점수 / 걸린 시간(초) (2026-12-23)
+            + ",\"values\":[" + Json(EndingLabel(ending)) + "," + Json(DifficultyValue) + "," + score + "]"   // EXOD 탭 순위 기준: 엔딩(글자) / 난이도(글자) / 점수 (2026-12-23)
             + ",\"id\":" + Json(System.Guid.NewGuid().ToString("N")) + "}";
-        Runner.Instance.StartCoroutine(Send(json));
+        Runner.Instance.StartCoroutine(Send(json, nickname));
+    }
+
+    private static void SetRank(int rank, int total)
+    {
+        LastRank = rank;
+        LastRankTotal = total;
+        LastRecordChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// 기록을 낸 뒤 순위표를 다시 받아 이 닉네임이 몇 등인지 찾습니다.
+    /// 시트 공용 주소 ?game=exod 의 rows는 순위 순서 (같은 닉네임은 가장 좋은 기록 하나만).
+    /// </summary>
+    private static IEnumerator FetchRank(string nickname)
+    {
+        string wanted = Clean(nickname).ToLowerInvariant();
+        using (UnityWebRequest request = UnityWebRequest.Get(WebAppUrl + "?game=" + GameId))
+        {
+            request.timeout = 10;
+            yield return request.SendWebRequest();
+            string answer = request.downloadHandler != null ? request.downloadHandler.text : string.Empty;
+            int rows = answer.IndexOf("\"rows\":", System.StringComparison.Ordinal);
+            if (request.result != UnityWebRequest.Result.Success || !answer.Contains("\"ok\":true") || rows < 0)
+            {
+                Debug.LogWarning("[GameRecord] 순위 확인 실패: " + request.error);
+                SetRank(-1, 0);
+                yield break;
+            }
+
+            int rank = 0, index = 0;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                answer.Substring(rows), "\"name\":\"((?:[^\"\\\\]|\\\\.)*)\""))
+            {
+                index++;
+                string name = System.Text.RegularExpressions.Regex.Unescape(m.Groups[1].Value);
+                if (rank == 0 && Clean(name).ToLowerInvariant() == wanted)
+                    rank = index;
+            }
+            SetRank(rank > 0 ? rank : -1, index);
+        }
     }
 
     /// <summary>
@@ -295,7 +360,7 @@ public static class GameRecord
         }
     }
 
-    private static IEnumerator Send(string json)
+    private static IEnumerator Send(string json, string nickname)
     {
         LastStatus = "기록 저장 중…";
         using (UnityWebRequest request = new UnityWebRequest(WebAppUrl, UnityWebRequest.kHttpVerbPOST))
@@ -310,11 +375,13 @@ public static class GameRecord
             {
                 LastStatus = "기록을 저장했습니다.";
                 Debug.Log("[GameRecord] 기록 저장: " + answer);
+                yield return FetchRank(nickname);
             }
             else
             {
                 LastStatus = "기록을 저장하지 못했습니다.";
                 Debug.LogWarning("[GameRecord] 기록 저장 실패: " + request.error + " / " + answer);
+                SetRank(-1, 0);
             }
         }
     }
