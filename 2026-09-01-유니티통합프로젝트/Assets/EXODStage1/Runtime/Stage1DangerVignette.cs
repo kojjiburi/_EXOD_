@@ -142,14 +142,14 @@ public sealed class Stage1DangerVignette : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         Image img = image.GetComponent<Image>();
         houseSprite = CreateVignette(0.55f, 1.15f, 0.95f);
-        walkSprite = CreateVignette(0.92f, 1.0f, 1f, true);   // 산책: 화면 테두리를 따라 얇은 띠만 (2026-12-24 동그란 모양이 화면 대부분을 덮던 것 → 가장자리 띠)
+        walkSprite = CreateVignette(0.85f, 1.12f, 1f);   // 산책: 안쪽 경계를 바깥으로 → 가장자리 범위 축소
         img.sprite = houseSprite;
         img.raycastTarget = false;
         vignette = img;
     }
 
     // 가운데는 투명, 가장자리로 갈수록 검게 (전화 부스 경고와 같은 모양)
-    private static Sprite CreateVignette(float inner, float outer, float maxAlpha, bool edgeBand = false)
+    private static Sprite CreateVignette(float inner, float outer, float maxAlpha)
     {
         const int w = 256, h = 144;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -161,9 +161,7 @@ public sealed class Stage1DangerVignette : MonoBehaviour
             {
                 float dx = (x / (w - 1f) - 0.5f) * 2f;
                 float dy = (y / (h - 1f) - 0.5f) * 2f;
-                float d = edgeBand
-                    ? Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy) * 0.9f + 0.1f)   // 네모난 테두리 띠 (위아래는 조금 더 얇게)
-                    : Mathf.Sqrt(dx * dx * 0.85f + dy * dy * 0.85f);
+                float d = Mathf.Sqrt(dx * dx * 0.85f + dy * dy * 0.85f);
                 float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, d)) * maxAlpha;
                 px[y * w + x] = new Color(1f, 1f, 1f, a);   // 흰색 + Image 색으로 검정/빨강
             }
