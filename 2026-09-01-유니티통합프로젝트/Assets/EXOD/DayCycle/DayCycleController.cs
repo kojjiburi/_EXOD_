@@ -442,6 +442,9 @@ public sealed class DayCycleController : MonoBehaviour
         if (BoothMode.ForcingEnding)
             return true;   // 부스 모드 강제 엔딩 진행 중
 
+        if (EndingState.IsEnding)
+            return true;   // 엔딩 진행 중 (탈출 엔딩 영상 등, 2026-12-24)
+
         return PlayerFaintController.Instance != null && PlayerFaintController.Instance.IsBusy;
     }
 

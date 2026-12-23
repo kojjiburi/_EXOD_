@@ -662,6 +662,8 @@ public sealed class PlayerFaintController : MonoBehaviour
         bool named = !string.IsNullOrEmpty(speaker);
         gameOverNameBox.gameObject.SetActive(named);
         if (named)
+            speaker = DialogueManager.DisplaySpeaker(speaker);   // 부스 모드면 '주인공' → 닉네임 (평소 대화와 같게, 2026-12-24)
+        if (named)
             gameOverNameText.text = speaker;
         // 화자 이름이 없는 줄(혼잣말·서술)은 평소 대화처럼 이름 자리(맨 앞)부터 (사용자 제보 2026-12-24)
         if (DialogueSkin.Enabled)
@@ -848,8 +850,8 @@ public sealed class PlayerFaintController : MonoBehaviour
     //  운명의 갈림길: 이미 볼 수 있는 엔딩 고르기 (부스 운영 모드 제한시간 초과)
     // ═══════════════════════════════════════════════════
 
-    private const string FateLine = "운명의 갈림길에 섰다 어떤 길을 고를까?\n"
-        + "<size=72%><color=#3C3C3C>볼 수 있는 엔딩이 뜹니다. 게임 오버가 아니라서 부스 체험 보상을 받을 수 있어요</color></size>";
+    private const string FateLine = "운명의 갈림길에 섰다. 어떤 길을 고를까?\n"
+        + "<size=72%><color=#8A8A8A>볼 수 있는 엔딩이 뜹니다. 게임 오버가 아니라서 부스 체험 보상을 받을 수 있어요</color></size>";
 
     private IEnumerator FateRoutine(List<BoothMode.FateEnding> fates)
     {
@@ -895,13 +897,13 @@ public sealed class PlayerFaintController : MonoBehaviour
     private static string FateQuestion(BoothMode.FateEnding fate) =>
         fate == BoothMode.FateEnding.Submission ? "침대를 고를까?"
         : fate == BoothMode.FateEnding.Proposal ? "반지를 고를까?"
-        : fate == BoothMode.FateEnding.Nursing ? "이상하네.. 분명 화장실에서 본 수건은 모두 말라있었는데?" : "주소지를 고를까?";
+        : fate == BoothMode.FateEnding.Nursing ? "이상하네… 분명 화장실에서 본 수건은 모두 말라 있었는데?" : "주소지를 고를까?";
 
     private static string[] FateIntro(BoothMode.FateEnding fate) =>
-        fate == BoothMode.FateEnding.Submission ? new[] { "침대다. 포근하고 안락하다. 평생 여기에 있고싶어진다." }
+        fate == BoothMode.FateEnding.Submission ? new[] { "침대다. 포근하고 안락하다. 평생 여기에 있고 싶어진다." }
         : fate == BoothMode.FateEnding.Proposal ? new[] { "반지다. 어딘가 꺼림칙한 기분이 든다." }
         : fate == BoothMode.FateEnding.Nursing ? new[] { "젖은 수건이다." }
-        : new[] { "주소지다. 내가 가지고있던 것이다.", "이거 얻으려고 고생했는데.." };
+        : new[] { "주소지다. 내가 가지고 있던 것이다.", "이거 얻으려고 고생했는데…" };
 
     // 산책 중이었으면 집으로 (연출 없이)
     private IEnumerator LeaveWalk()
