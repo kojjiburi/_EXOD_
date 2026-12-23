@@ -84,6 +84,24 @@ public sealed class DayEndReport : MonoBehaviour
         pendingReport = string.Join(", ", names);
     }
 
+    // 방 밖에서 들킨 다음 아침엔 "오늘도 얌전히 있었네? ♡ / 오늘은 무사히 넘긴 것 같다."가 앞뒤가 안 맞아서 "아침이 밝았다."만 (사용자 제보 2026-12-24)
+    private static List<DialogueLine> MissingReport(string report)
+    {
+        DangerLevel.CaughtAtDayEnd = false;
+        return Stage1Dialogues.DayReportMissing(report);
+    }
+
+    private static List<DialogueLine> CleanReport()
+    {
+        List<DialogueLine> lines = Stage1Dialogues.DayReportClean();
+        if (DangerLevel.CaughtAtDayEnd)
+        {
+            DangerLevel.CaughtAtDayEnd = false;
+            lines.RemoveRange(1, lines.Count - 1);
+        }
+        return lines;
+    }
+
     /// <summary>제자리에 없는 물건이 있어서, 지금 TryPlayNow를 부르면 그 대사가 나오는지 (DayController가 컷신 이미지를 먼저 띄울 때 씀)</summary>
     public static bool HasMissingReport =>
         !string.IsNullOrEmpty(pendingReport)
@@ -107,8 +125,8 @@ public sealed class DayEndReport : MonoBehaviour
         List<DialogueLine> lines = report == null
             ? new List<DialogueLine>()
             : report.Length > 0
-                ? Stage1Dialogues.DayReportMissing(report)
-                : Stage1Dialogues.DayReportClean();
+                ? MissingReport(report)
+                : CleanReport();
 
         // 침대에서 연속으로 잤으면 "오늘은 무사히 넘긴 것 같다." 대신 연속 잠 대사 (4번째면 순응 엔딩, BedSleepStreak)
         bool submission = BedSleepStreak.ApplyTo(lines, report != null && report.Length == 0);
@@ -203,8 +221,8 @@ public sealed class DayEndReport : MonoBehaviour
         string report = pendingReport;
         pendingReport = null;
         List<DialogueLine> lines = report.Length > 0
-            ? Stage1Dialogues.DayReportMissing(report)
-            : Stage1Dialogues.DayReportClean();
+            ? MissingReport(report)
+            : CleanReport();
         ApplyHeal(lines);
 
         // 전날 팔다리를 다 돌려줬으면, 그녀가 나간 뒤 곰돌이가 보답(냉장고 비밀번호 쪽지)을 줌

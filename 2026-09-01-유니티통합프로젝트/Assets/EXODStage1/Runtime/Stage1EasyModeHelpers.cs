@@ -145,6 +145,9 @@ public sealed class UiSparkleStars : MonoBehaviour
             float s = Mathf.Lerp(MinSize, MaxSize, glow);
             stars[i].sizeDelta = new Vector2(s, s);
             stars[i].localRotation = Quaternion.Euler(0f, 0f, phase[i] * 90f);
+            // 대사가 떠 있으면 안 보이게: 하트 HUD 위 순서라 대화창 위로 별이 그려지던 문제 (2026-12-24)
+            if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueOpen)
+                glow = 0f;
             images[i].color = new Color(1f, 0.97f, 0.8f, glow);
             Canvas c = stars[i].GetComponent<Canvas>();
             if (!c.overrideSorting || c.sortingOrder != SortingOrder)

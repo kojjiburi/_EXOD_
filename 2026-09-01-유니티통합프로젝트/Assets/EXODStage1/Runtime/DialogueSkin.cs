@@ -76,7 +76,8 @@ public sealed class DialogueSkin : MonoBehaviour
 
         Layout();
         // 엔딩·갈림길 전용 대화창이 떠 있을 때도 아이템창 숨김 (사용자 제보 2026-12-24)
-        bool endingBox = PlayerFaintController.Instance != null && PlayerFaintController.Instance.LineBoxShowing;
+        bool endingBox = (PlayerFaintController.Instance != null && PlayerFaintController.Instance.LineBoxShowing)
+            || EndingState.IsEnding;   // 엔딩 컷신(청혼 반지 낀 손 등) 위에 아이템창이 보이던 문제 (2026-12-24)
         ShowQuickSlot(!dm.IsDialogueOpen && !endingBox);
     }
 
@@ -173,7 +174,7 @@ public sealed class DialogueSkin : MonoBehaviour
                 // 대사와 같은 크기. 긴 닉네임은 두 줄로 (자동 크기는 새 글꼴로 바뀔 때 최대 72로 풀려서 안 씀)
                 innerName.enableAutoSizing = false;
                 innerName.fontSize = FontSize;
-                innerName.textWrappingMode = TextWrappingModes.Normal;
+                innerName.textWrappingMode = TextWrappingModes.NoWrap;   // 긴 닉네임도 한 줄로, 대사가 그만큼 오른쪽에서 시작 (2026-12-24)
                 RectTransform r = innerName.rectTransform;
                 r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
                 r.pivot = new Vector2(0f, 1f);
@@ -208,7 +209,7 @@ public sealed class DialogueSkin : MonoBehaviour
         bool named = namePanel != null && namePanel.gameObject.activeInHierarchy;
         if (lineText != null)
         {
-            float left = named ? TextLeft : NameLeft;
+            float left = named ? LeftAfterName(innerName != null ? innerName : nameText, nameText != null ? nameText.text : null) : NameLeft;
             if (!Mathf.Approximately(lineText.rectTransform.offsetMin.x, left))
                 lineText.rectTransform.offsetMin = new Vector2(left, TextBottom);
         }
@@ -231,6 +232,15 @@ public sealed class DialogueSkin : MonoBehaviour
     }
 
     // 대화 중에는 퀵슬롯을 숨김 (Tab 숨기기[HudToggle]는 CanvasGroup을 쓰므로 여기서는 Canvas를 껐다 켬)
+    /// <summary>이름 글자 폭이 이름 칸보다 길면 대사 시작 위치를 그만큼 오른쪽으로 (긴 닉네임이 두 줄로 꺾여 대사에 붙던 문제)</summary>
+    public static float LeftAfterName(TMP_Text name, string text)
+    {
+        if (name == null || string.IsNullOrEmpty(text))
+            return TextLeft;
+        float width = name.GetPreferredValues(text, 9999f, 9999f).x;
+        return Mathf.Max(TextLeft, NameLeft + width + 34f);
+    }
+
     private void ShowQuickSlot(bool show)
     {
         if (show && !quickSlotHiddenByMe)

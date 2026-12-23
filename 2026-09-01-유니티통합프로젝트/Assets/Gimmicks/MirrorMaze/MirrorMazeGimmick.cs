@@ -762,6 +762,12 @@ public class MirrorMazeGimmick : MonoBehaviour
         playerCell = goalCell;
         goalSr.gameObject.SetActive(false);
         popupPanel.SetActive(true);
+        // 손거울이 안내 상자를 가리지 않게 오른쪽 아래 구석으로 치움 (사용자 제보 2026-12-24)
+        if (cam != null && mirrorRoot != null)
+        {
+            dragging = false;
+            MoveMirrorTo(Origin + new Vector2(999f, -999f));
+        }
 
         if (!RewardTaken)
         {

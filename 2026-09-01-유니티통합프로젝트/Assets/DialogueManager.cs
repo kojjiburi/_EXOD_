@@ -174,7 +174,7 @@ public class DialogueManager : MonoBehaviour
         foreach (var t in texts)
             lines.Add(new DialogueLine
             {
-                speakerName = objectName,   // 사물 이름 표시
+                speakerName = string.Empty,   // 사물 이름은 안 띄움: 다른 서술처럼 맨 앞부터 (사용자 요청 2026-12-24)
                 text = t,
                 dialogueType = DialogueType.Interaction
             });

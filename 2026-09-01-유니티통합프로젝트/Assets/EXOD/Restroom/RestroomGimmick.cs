@@ -869,6 +869,9 @@ public sealed class RestroomGimmick : MonoBehaviour
         RectTransform boardRect = board.GetComponent<RectTransform>();
         boardRect.anchorMin = boardRect.anchorMax = new Vector2(0.5f, 0.5f);
         boardRect.sizeDelta = new Vector2(ReferenceWidth, ReferenceHeight);
+        // 키패드가 아래 퀵슬롯을 반쯤 가리던 문제: 조금 줄이고 위로 올려 퀵슬롯 위에 들어가게 (사용자 제보 2026-12-24)
+        boardRect.localScale = new Vector3(0.82f, 0.82f, 1f);
+        boardRect.anchoredPosition = new Vector2(0f, 55f);
 
         Image passBg = CreateImage("PassBG", board.transform, Color.white);
         passBg.sprite = LoadSprite("PassBG");

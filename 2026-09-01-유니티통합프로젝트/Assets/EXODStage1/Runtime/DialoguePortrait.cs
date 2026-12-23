@@ -221,6 +221,8 @@ public sealed class DialoguePortrait : MonoBehaviour
                 EXODSound.Play("cursed_horror");   // 검은 그림이 나올 때 (사용자 요청 2026-11-04)
             if (showingWalkCaught)
                 Show(walkCaughtSprite, Color.white, girlfriendHeight * WalkCaughtScale, girlfriendHiddenBelow);
+            else if (Stage2HouseLink.IsInStage2)
+                Hide();   // 산책 중엔 화면에 걸어가는 그녀가 이미 있어서 초상화까지 띄우면 두 명이 됨 (사용자 제보 2026-12-24)
             else
                 Show(sweetActive && sweetSprite != null ? sweetSprite : girlfriendSprite, Color.white, girlfriendHeight, girlfriendHiddenBelow);
         }
@@ -482,6 +484,30 @@ public sealed class DialoguePortrait : MonoBehaviour
             position += new Vector2(WalkCaughtShiftX * girlfriendHeight, WalkCaughtRaiseY);
 
         portrait.rectTransform.anchoredPosition = position;
+        ClipBelowPanel();
+    }
+
+    // 대화창 뒤로 들어간 아랫부분은 그리지 않음: 대화창이 반투명이라 글자 뒤로 비쳐 보이던 문제 (사용자 제보 2026-12-24)
+    private void ClipBelowPanel()
+    {
+        float h = portrait.rectTransform.sizeDelta.y;
+        float hidden = hiddenBelow - (showingWalkCaught ? WalkCaughtRaiseY : 0f);
+        float visible = h > 1f ? Mathf.Clamp01(1f - hidden / h) : 1f;
+        ApplyTopFill(portrait, visible);
+        if (crossfadeImage != null)
+            ApplyTopFill(crossfadeImage, visible);
+    }
+
+    internal static void ApplyTopFill(Image image, float amount)
+    {
+        if (image.type != Image.Type.Filled)
+        {
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Vertical;
+            image.fillOrigin = (int)Image.OriginVertical.Top;
+        }
+        if (!Mathf.Approximately(image.fillAmount, amount))
+            image.fillAmount = amount;
     }
 
     private void CreatePortrait(Transform parent)
