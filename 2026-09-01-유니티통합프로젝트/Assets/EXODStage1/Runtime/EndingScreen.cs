@@ -197,6 +197,78 @@ public sealed class EndingScreen : MonoBehaviour
         credits.text = Credits;
         credits.outlineWidth = 0.22f;
         credits.outlineColor = new Color32(20, 8, 14, 255);
+
+        BuildRecordPanel();
+    }
+
+    // ─── 이번 판 기록 칸 (부스 운영 모드, 사용자 요청 2026-12-23) ───
+    // 화면 위쪽: 닉네임 / 엔딩 / 난이도 / 점수 / 걸린 시간 / 현재 순위 (순위는 시트에서 받아 오면 채움)
+    private static readonly string[] RecordLabels = { "닉네임", "엔딩", "난이도", "점수", "걸린 시간", "현재 순위" };
+    private const float RecordCellWidth = 290f;
+    private CanvasGroup recordGroup;
+    private readonly TextMeshProUGUI[] recordValues = new TextMeshProUGUI[6];
+
+    private void BuildRecordPanel()
+    {
+        GameObject root = new GameObject("이번 판 기록", typeof(RectTransform), typeof(CanvasGroup));
+        root.transform.SetParent(transform, false);
+        RectTransform rootRect = (RectTransform)root.transform;
+        Place(rootRect, new Vector2(0f, 405f), new Vector2(RecordCellWidth * RecordLabels.Length + 40f, 130f));
+        recordGroup = root.GetComponent<CanvasGroup>();
+        recordGroup.blocksRaycasts = false;
+        recordGroup.interactable = false;
+
+        Image back = CreateImage("기록 배경", rootRect, new Color(0f, 0f, 0f, 0.6f));
+        back.raycastTarget = false;
+        Stretch(back.rectTransform);
+
+        for (int i = 0; i < RecordLabels.Length; i++)
+        {
+            float x = (i - (RecordLabels.Length - 1) * 0.5f) * RecordCellWidth;
+            TextMeshProUGUI label = CreateText("기록 이름 " + RecordLabels[i], 24f, new Color(1f, 0.70f, 0.80f, 1f), rootRect);
+            Place(label.rectTransform, new Vector2(x, 30f), new Vector2(RecordCellWidth - 10f, 34f));
+            label.text = RecordLabels[i];
+            label.characterSpacing = 4f;
+
+            TextMeshProUGUI value = CreateText("기록 값 " + RecordLabels[i], 38f, Color.white, rootRect);
+            Place(value.rectTransform, new Vector2(x, -18f), new Vector2(RecordCellWidth - 10f, 50f));
+            value.enableAutoSizing = true;
+            value.fontSizeMin = 22f;
+            value.fontSizeMax = 38f;
+            value.outlineWidth = 0.2f;
+            value.outlineColor = new Color32(20, 8, 14, 255);
+            recordValues[i] = value;
+        }
+        root.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        GameRecord.LastRecordChanged += RefreshRecord;
+    }
+
+    private void OnDisable()
+    {
+        GameRecord.LastRecordChanged -= RefreshRecord;
+    }
+
+    private void RefreshRecord()
+    {
+        if (recordGroup == null)
+            return;
+        bool show = GameRecord.HasLastRecord;
+        recordGroup.gameObject.SetActive(show);
+        if (!show)
+            return;
+        int seconds = GameRecord.LastElapsedSeconds;
+        recordValues[0].text = GameRecord.LastNickname;
+        recordValues[1].text = GameRecord.LastEndingLabel;
+        recordValues[2].text = GameRecord.LastDifficultyLabel;
+        recordValues[3].text = GameRecord.LastScore.ToString("N0") + "점";
+        recordValues[4].text = seconds / 60 + "분 " + (seconds % 60).ToString("00") + "초";
+        int rank = GameRecord.LastRank;
+        recordValues[5].text = rank > 0 ? rank + "위 / " + GameRecord.LastRankTotal + "명"
+            : rank == 0 ? "확인 중…" : "-";
     }
 
     private const string Credits = "꼬찌부리      nicezzomaru      진희원      복만이";
@@ -288,6 +360,7 @@ public sealed class EndingScreen : MonoBehaviour
         string day = DayLineFor(style);
         dayLine.text = day ?? string.Empty;
         dayLine.gameObject.SetActive(!string.IsNullOrEmpty(day));
+        RefreshRecord();
 
         for (int i = 0; i < particles.Count; i++)
             ResetParticle(i, true);
@@ -325,6 +398,8 @@ public sealed class EndingScreen : MonoBehaviour
         title.maxVisibleCharacters = ghostRed.maxVisibleCharacters = ghostCyan.maxVisibleCharacters = 0;
         SetAlpha(subtitle, 0f);
         SetAlpha(dayLine, 0f);
+        if (recordGroup != null)
+            recordGroup.alpha = 0f;
         SetAlpha(creditsBack, 0f);
         SetAlpha(creditsTitle, 0f);
         SetAlpha(credits, 0f);
@@ -380,6 +455,8 @@ public sealed class EndingScreen : MonoBehaviour
         yield return Animate(0.6f, t => SetAlpha(subtitle, t));
         if (dayLine.gameObject.activeSelf)
             yield return Animate(0.5f, t => SetAlpha(dayLine, t));
+        if (recordGroup != null && recordGroup.gameObject.activeSelf)
+            yield return Animate(0.5f, t => recordGroup.alpha = t);
 
         // 버튼이 하나씩 아래에서 올라옴
         for (int i = 0; i < buttons.Count; i++)
