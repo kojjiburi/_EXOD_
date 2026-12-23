@@ -88,3 +88,10 @@
   - **컷신 이미지**: `Assets/EXOD/ScreenFx/Resources/EXODScreenFx/CaughtCutscene_House.png`(1스테이지 방 밖에서 들킴, 넣음), `CaughtCutscene_Walk.png`(산책 중 들킴, 아직 없음). 천천히 나타나 다 보인 뒤 대사 시작. 대화창 빼고 모든 UI를 가림.
   - 일차 끝 정리 못 한 물건이 있을 때: 검은 화면에서 `DayEndMissing.png`가 천천히 나타나 다 보인 뒤 대사 → 이미지 사라짐 → DAY-n.
 - 에디터 테스트 단축키(빌드 제외, DangerLevel): F8 일차 넘기기 / F9 방 밖에서 들킨 등장 / F10 산책 나가기 / F12 게임 화면 스크린샷.
+
+## 탈출 엔딩 연출 (2026-12-23)
+- 코드: `Assets/EXODStage1/Runtime/EscapeEndingCinematic.cs` (대사: `Stage1Dialogues.EscapeCutscene`)
+- 순서: 검은 화면 대사(딩동 / "…이 시간에 누구지?") → 애니메이션 영상(`Resources/EXODStage1/EscapeEnding/EscapeEnding_Video.mp4`, "경찰입니다!"~"…네가 부른 거야?"가 영상 안에 있음) → 눈 뜨는 연출 → 마지막 컷 반복 그림(`EscapeEndingLoop_Full_0/1`, 초당 6장) + "대답 대신 눈을 질끈 감았다." 부터 대화창 → 수갑 대사에서 검게 페이드(철컥 소리) → "끌려 나가던 그녀가…" = **컷신 1**(빛번짐 전환) → 엔딩 화면 "금방 돌아올게…" = **컷신 2** → 경찰차 불빛
+- **컷신 1·2 그림은 아직 없음 (추후 받음)**. 받으면 이 이름으로 넣기만 하면 됨:
+  - 컷신 1: `Assets/Resources/EXODStage1/EscapeEnding/EscapeCutscene1.png`
+  - 컷신 2: `Assets/Resources/EXODStage1/EndingCutscene_Escape.png`
